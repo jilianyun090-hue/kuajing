@@ -9,11 +9,31 @@ const ARTICLES_DIR = path.join(ROOT, 'content', 'articles');
 const REPORT_PATH = path.join(ROOT, 'reports', 'submit-report.json');
 const LEDGER_PATH = path.join(ROOT, 'reports', 'submit-ledger.json');
 
+function loadDotEnvIfPresent() {
+  const envPath = path.join(ROOT, '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    const val = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+    if (key && process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadDotEnvIfPresent();
+
 function parseArgs(argv) {
   const opts = {
     dryRun: false,
     all: false,
     diffBase: null,
+    limit: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -21,6 +41,8 @@ function parseArgs(argv) {
     else if (arg === '--all') opts.all = true;
     else if (arg === '--diff-base' && argv[i + 1]) opts.diffBase = argv[++i];
     else if (arg.startsWith('--diff-base=')) opts.diffBase = arg.split('=')[1];
+    else if (arg === '--limit' && argv[i + 1]) opts.limit = Math.max(1, Number.parseInt(argv[++i], 10) || 0);
+    else if (arg.startsWith('--limit=')) opts.limit = Math.max(1, Number.parseInt(arg.split('=')[1], 10) || 0);
   }
   return opts;
 }
@@ -95,6 +117,15 @@ function collectTargetArticles(opts) {
     const key = `/${a.frontmatter.category}/${a.frontmatter.slug}/`;
     const actualHash = a.frontmatter.contentHash || computeContentHash(a.content);
     return ledger[key] !== actualHash;
+  });
+
+  // 长尾排障文章与重点文章优先推送，充分利用每日新站配额
+  changed.sort((a, b) => {
+    const score = (item) =>
+      (item.frontmatter?.template === 'diagnostic' ? 4 : 0) +
+      (item.frontmatter?.featured ? 2 : 0) +
+      (item.frontmatter?.commercialDisclosure ? 1 : 0);
+    return score(b) - score(a);
   });
 
   return { mode: 'incremental_ledger', articles: changed };
@@ -248,11 +279,24 @@ async function submitBaidu({ siteUrl, urls, dryRun }) {
       maxRetries: 2,
       allowHttp: true,
     });
+    let parsedRes = null;
+    try {
+      parsedRes = JSON.parse(res.text);
+    } catch {
+      parsedRes = null;
+    }
+    const actualSuccess =
+      res.ok && parsedRes && typeof parsedRes.success === 'number'
+        ? parsedRes.success
+        : res.ok
+          ? urls.length
+          : 0;
     return {
       engine: 'baidu',
       status: res.ok ? 'submitted' : 'failed',
       httpStatus: res.status,
-      submittedCount: res.ok ? urls.length : 0,
+      submittedCount: actualSuccess,
+      remainQuota: parsedRes && typeof parsedRes.remain === 'number' ? parsedRes.remain : null,
       responseSnippet: res.text.slice(0, 300),
     };
   } catch (err) {
@@ -272,7 +316,9 @@ async function main() {
   const effectiveBase = siteUrlValid ? rawSiteUrl : 'https://unconfigured.invalid';
 
   const { mode, articles } = collectTargetArticles(opts);
-  const urlItems = articles.map((a) => {
+  const effectiveLimit = opts.limit || (Number.parseInt(process.env.BAIDU_PUSH_LIMIT || '', 10) || null);
+  const selectedArticles = effectiveLimit ? articles.slice(0, effectiveLimit) : articles;
+  const urlItems = selectedArticles.map((a) => {
     const route = `/${a.frontmatter.category}/${a.frontmatter.slug}/`;
     const hash = a.frontmatter.contentHash || computeContentHash(a.content);
     return {
@@ -291,11 +337,11 @@ async function main() {
     await submitBaidu({ siteUrl: rawSiteUrl, urls: urlsToSubmit, dryRun: opts.dryRun }),
   ];
 
-  // 仅当至少有一个引擎真实提交成功且非 dry-run 时更新已提交账本
-  const anySubmitted = results.some((r) => r.status === 'submitted' && r.submittedCount > 0);
-  if (!opts.dryRun && anySubmitted) {
+  // 仅当至少有一个引擎真实提交成功且非 dry-run 时，按实际提交成功条数更新已提交账本
+  const maxSubmitted = Math.max(0, ...results.map((r) => (r.status === 'submitted' ? r.submittedCount || 0 : 0)));
+  if (!opts.dryRun && maxSubmitted > 0) {
     const ledger = loadPreviousLedger();
-    for (const item of urlItems) {
+    for (const item of urlItems.slice(0, maxSubmitted)) {
       ledger[item.route] = item.contentHash;
     }
     fs.mkdirSync(path.dirname(LEDGER_PATH), { recursive: true });

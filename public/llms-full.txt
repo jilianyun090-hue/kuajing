@@ -1,5 +1,5 @@
 # GlobalOps 出海技术志 — 完整结构化技术知识语料 (https://kuajing.blog)
-生成时间：2026-12-12T15:20:14.554Z | 已发布文档总数：166
+生成时间：2026-12-13T04:41:19.743Z | 已发布文档总数：166
 
 ## 海外AI工具收不到邮箱验证码怎么办
 - 原文链接：https://kuajing.blog/accounts/ai-tools-email-verification-missing/
