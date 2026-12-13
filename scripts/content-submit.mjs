@@ -8,6 +8,34 @@ const ROOT = process.cwd();
 const ARTICLES_DIR = path.join(ROOT, 'content', 'articles');
 const REPORT_PATH = path.join(ROOT, 'reports', 'submit-report.json');
 const LEDGER_PATH = path.join(ROOT, 'reports', 'submit-ledger.json');
+const INDEXNOW_LEDGER_PATH = path.join(ROOT, 'reports', 'indexnow-ledger.json');
+
+const CORE_STATIC_ROUTES = [
+  '/',
+  '/archive/',
+  '/topics/',
+  '/tools/',
+  '/about/',
+  '/ecommerce/',
+  '/network/',
+  '/social/',
+  '/ai/',
+  '/resources/',
+  '/accounts/',
+  '/developer/',
+  '/topics/ecommerce-acceleration/',
+  '/topics/independent-site-optimization/',
+  '/topics/tiktok-live-setup/',
+  '/topics/social-media-network/',
+  '/topics/international-leased-lines/',
+  '/topics/sd-wan-architecture/',
+  '/topics/ai-productivity-tools/',
+  '/topics/github-acceleration/',
+  '/topics/google-account-verification/',
+  '/topics/enterprise-overseas-acceleration/',
+  '/topics/global-cdn-acceleration/',
+  '/topics/longtail-troubleshooting/',
+];
 
 function loadDotEnvIfPresent() {
   const envPath = path.join(ROOT, '.env');
@@ -34,6 +62,7 @@ function parseArgs(argv) {
     all: false,
     diffBase: null,
     limit: null,
+    engine: 'all',
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -43,6 +72,8 @@ function parseArgs(argv) {
     else if (arg.startsWith('--diff-base=')) opts.diffBase = arg.split('=')[1];
     else if (arg === '--limit' && argv[i + 1]) opts.limit = Math.max(1, Number.parseInt(argv[++i], 10) || 0);
     else if (arg.startsWith('--limit=')) opts.limit = Math.max(1, Number.parseInt(arg.split('=')[1], 10) || 0);
+    else if (arg === '--engine' && argv[i + 1]) opts.engine = argv[++i].toLowerCase();
+    else if (arg.startsWith('--engine=')) opts.engine = arg.split('=')[1].toLowerCase();
   }
   return opts;
 }
@@ -64,10 +95,10 @@ function isPlaceholderSiteUrl(siteUrl) {
   }
 }
 
-function loadPreviousLedger() {
-  if (!fs.existsSync(LEDGER_PATH)) return {};
+function loadPreviousLedger(ledgerPath = LEDGER_PATH) {
+  if (!fs.existsSync(ledgerPath)) return {};
   try {
-    return JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
+    return JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
   } catch {
     return {};
   }
@@ -93,7 +124,7 @@ function getGitChangedFiles(diffBase) {
   }
 }
 
-function collectTargetArticles(opts) {
+function collectTargetArticles(opts, ledgerPath = LEDGER_PATH) {
   const allArticles = loadArticlesFromDirs([ARTICLES_DIR]);
   const published = allArticles.filter((a) => a.frontmatter?.reviewStatus === 'published');
 
@@ -112,7 +143,7 @@ function collectTargetArticles(opts) {
   }
 
   // 默认对比本地提交账本中的 contentHash，仅挑选新增或内容发生变化的 published 文章
-  const ledger = loadPreviousLedger();
+  const ledger = loadPreviousLedger(ledgerPath);
   const changed = published.filter((a) => {
     const key = `/${a.frontmatter.category}/${a.frontmatter.slug}/`;
     const actualHash = a.frontmatter.contentHash || computeContentHash(a.content);
@@ -157,35 +188,53 @@ async function submitIndexNow({ siteUrl, urls, dryRun }) {
     return {
       engine: 'indexnow',
       status: 'dry_run',
-      endpoint: 'https://api.indexnow.org/indexnow',
+      endpoint: 'https://www.bing.com/indexnow',
+      fallbackEndpoint: 'https://api.indexnow.org/indexnow',
       urlCount: urls.length,
     };
   }
 
-  try {
-    const res = await safeFetch('https://api.indexnow.org/indexnow', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(payload),
-      timeoutMs: 10000,
-      maxRetries: 2,
-      allowHttp: false,
-    });
-    return {
-      engine: 'indexnow',
-      status: res.ok ? 'submitted' : 'failed',
-      httpStatus: res.status,
-      submittedCount: res.ok ? urls.length : 0,
-      responseSnippet: res.text.slice(0, 300),
-    };
-  } catch (err) {
-    return {
-      engine: 'indexnow',
-      status: 'error',
-      error: err.message,
-      submittedCount: 0,
-    };
+  const endpoints = ['https://www.bing.com/indexnow', 'https://api.indexnow.org/indexnow'];
+  let lastError = null;
+  for (const endpoint of endpoints) {
+    try {
+      const res = await safeFetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(payload),
+        timeoutMs: 12000,
+        maxRetries: 2,
+        allowHttp: false,
+      });
+      if (res.ok) {
+        return {
+          engine: 'indexnow',
+          status: 'submitted',
+          endpoint,
+          httpStatus: res.status,
+          submittedCount: urls.length,
+          responseSnippet: res.text.slice(0, 300),
+        };
+      }
+      lastError = {
+        engine: 'indexnow',
+        status: 'failed',
+        endpoint,
+        httpStatus: res.status,
+        submittedCount: 0,
+        responseSnippet: res.text.slice(0, 300),
+      };
+    } catch (err) {
+      lastError = {
+        engine: 'indexnow',
+        status: 'error',
+        endpoint,
+        error: err.message,
+        submittedCount: 0,
+      };
+    }
   }
+  return lastError;
 }
 
 async function submitBingWebmaster({ siteUrl, urls, dryRun }) {
@@ -315,54 +364,87 @@ async function main() {
   const siteUrlValid = !isPlaceholderSiteUrl(rawSiteUrl);
   const effectiveBase = siteUrlValid ? rawSiteUrl : 'https://unconfigured.invalid';
 
-  const { mode, articles } = collectTargetArticles(opts);
+  const runIndexNow = opts.engine === 'all' || opts.engine === 'indexnow';
+  const runBingApi = opts.engine === 'all' || opts.engine === 'bing';
+  const runBaidu = opts.engine === 'all' || opts.engine === 'baidu';
+
+  const { mode, articles } = collectTargetArticles(opts, LEDGER_PATH);
   const effectiveLimit = opts.limit || (Number.parseInt(process.env.BAIDU_PUSH_LIMIT || '', 10) || null);
-  const selectedArticles = effectiveLimit ? articles.slice(0, effectiveLimit) : articles;
-  const urlItems = selectedArticles.map((a) => {
-    const route = `/${a.frontmatter.category}/${a.frontmatter.slug}/`;
-    const hash = a.frontmatter.contentHash || computeContentHash(a.content);
-    return {
-      id: a.frontmatter.id,
-      route,
-      fullUrl: `${effectiveBase}${route}`,
-      contentHash: hash,
-    };
-  });
+  const baiduArticles = effectiveLimit ? articles.slice(0, effectiveLimit) : articles;
+  const toUrlItems = (list) =>
+    list.map((a) => {
+      const route = `/${a.frontmatter.category}/${a.frontmatter.slug}/`;
+      const hash = a.frontmatter.contentHash || computeContentHash(a.content);
+      return {
+        id: a.frontmatter.id,
+        route,
+        fullUrl: `${effectiveBase}${route}`,
+        contentHash: hash,
+      };
+    });
 
-  const urlsToSubmit = siteUrlValid ? urlItems.map((u) => u.fullUrl) : [];
+  const baiduUrlItems = toUrlItems(baiduArticles);
+  const { articles: indexNowArticles } = collectTargetArticles(opts, INDEXNOW_LEDGER_PATH);
+  const indexNowArticleItems = toUrlItems(indexNowArticles);
+  const indexNowUrls = siteUrlValid
+    ? [
+        ...(opts.all ? CORE_STATIC_ROUTES.map((r) => `${effectiveBase}${r}`) : []),
+        ...indexNowArticleItems.map((u) => u.fullUrl),
+      ]
+    : [];
+  const baiduUrls = siteUrlValid ? baiduUrlItems.map((u) => u.fullUrl) : [];
 
-  const results = [
-    await submitIndexNow({ siteUrl: rawSiteUrl, urls: urlsToSubmit, dryRun: opts.dryRun }),
-    await submitBingWebmaster({ siteUrl: rawSiteUrl, urls: urlsToSubmit, dryRun: opts.dryRun }),
-    await submitBaidu({ siteUrl: rawSiteUrl, urls: urlsToSubmit, dryRun: opts.dryRun }),
-  ];
+  const results = [];
+  if (runIndexNow) {
+    results.push(await submitIndexNow({ siteUrl: rawSiteUrl, urls: indexNowUrls, dryRun: opts.dryRun }));
+  }
+  if (runBingApi) {
+    results.push(await submitBingWebmaster({ siteUrl: rawSiteUrl, urls: indexNowUrls, dryRun: opts.dryRun }));
+  }
+  if (runBaidu) {
+    results.push(await submitBaidu({ siteUrl: rawSiteUrl, urls: baiduUrls, dryRun: opts.dryRun }));
+  }
 
-  // 仅当至少有一个引擎真实提交成功且非 dry-run 时，按实际提交成功条数更新已提交账本
-  const maxSubmitted = Math.max(0, ...results.map((r) => (r.status === 'submitted' ? r.submittedCount || 0 : 0)));
-  if (!opts.dryRun && maxSubmitted > 0) {
-    const ledger = loadPreviousLedger();
-    for (const item of urlItems.slice(0, maxSubmitted)) {
+  // 各自按真实提交成功数量独立更新对应账本（互不干扰配额）
+  const indexNowRes = results.find((r) => r.engine === 'indexnow');
+  if (!opts.dryRun && indexNowRes && indexNowRes.status === 'submitted' && indexNowArticleItems.length > 0) {
+    const idxLedger = loadPreviousLedger(INDEXNOW_LEDGER_PATH);
+    for (const item of indexNowArticleItems) {
+      idxLedger[item.route] = item.contentHash;
+    }
+    fs.mkdirSync(path.dirname(INDEXNOW_LEDGER_PATH), { recursive: true });
+    fs.writeFileSync(INDEXNOW_LEDGER_PATH, `${JSON.stringify(idxLedger, null, 2)}\n`, 'utf8');
+  }
+
+  const baiduRes = results.find((r) => r.engine === 'baidu');
+  if (!opts.dryRun && baiduRes && baiduRes.status === 'submitted' && baiduRes.submittedCount > 0) {
+    const ledger = loadPreviousLedger(LEDGER_PATH);
+    for (const item of baiduUrlItems.slice(0, baiduRes.submittedCount)) {
       ledger[item.route] = item.contentHash;
     }
     fs.mkdirSync(path.dirname(LEDGER_PATH), { recursive: true });
     fs.writeFileSync(LEDGER_PATH, `${JSON.stringify(ledger, null, 2)}\n`, 'utf8');
   }
 
+  const reportItems = opts.engine === 'indexnow' ? indexNowArticleItems : baiduUrlItems;
   const report = {
     generatedAt: new Date().toISOString(),
     dryRun: opts.dryRun,
+    engineFilter: opts.engine,
     selectionMode: mode,
     siteUrlConfigured: siteUrlValid,
     siteUrl: siteUrlValid ? rawSiteUrl : null,
-    eligiblePublishedCount: urlItems.length,
-    routes: urlItems.map((u) => u.route),
+    eligiblePublishedCount: reportItems.length,
+    routes: reportItems.map((u) => u.route),
     engines: results,
   };
 
   fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
   fs.writeFileSync(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 
-  console.log(`[content:submit] 筛选模式: ${mode}, 符合条件的已发布变更 URL 数: ${urlItems.length}`);
+  console.log(
+    `[content:submit] 模式: ${mode}, 引擎: ${opts.engine}, IndexNow待推URL: ${indexNowUrls.length}, Baidu待推URL: ${baiduUrls.length}`
+  );
   for (const r of results) {
     if (r.missingConfig) {
       console.log(`  - [${r.engine}] 跳过，缺少配置: ${r.missingConfig.join(', ')}`);

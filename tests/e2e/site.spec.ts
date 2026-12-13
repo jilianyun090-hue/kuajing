@@ -129,6 +129,10 @@ test.describe('GlobalOps 出海技术志全站核心功能、交互与合规验�
     expect(resLlmsFull.status()).toBe(200);
     expect(await resLlmsFull.text()).toContain('核心结论：');
 
+    const resIndexNowKey = await request.get('/46d1be06b02e3c4786f88767c8eb4985.txt');
+    expect(resIndexNowKey.status()).toBe(200);
+    expect((await resIndexNowKey.text()).trim()).toBe('46d1be06b02e3c4786f88767c8eb4985');
+
     await page.goto('/');
     await expect(page.locator('meta[name="applicable-device"]')).toHaveAttribute('content', 'pc,mobile');
     await expect(page.locator('meta[name="baidu-site-verification"]')).toHaveAttribute('content', 'codeva-IXuqqa1Tlw');
