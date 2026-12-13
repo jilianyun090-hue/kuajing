@@ -131,6 +131,11 @@ export function SiteFooter() {
                     编辑规范与自动运营机制透明说明
                   </Link>
                 </li>
+                <li>
+                  <Link href="/archive/" className="text-[#5EEAD4] no-underline hover:text-white">
+                    全站文章 HTML 索引目录 (/archive/)
+                  </Link>
+                </li>
                 <li className="flex flex-wrap items-center gap-2.5 text-[#94A3B8]">
                   <a
                     href="/sitemap.xml"
