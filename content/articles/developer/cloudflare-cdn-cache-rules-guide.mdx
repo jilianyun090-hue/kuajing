@@ -1,0 +1,235 @@
+---
+id: "art-115"
+backlogNumber: 115
+title: "Cloudflare CDN基础配置与缓存原理"
+slug: "cloudflare-cdn-cache-rules-guide"
+category: "developer"
+topic: "independent-site-optimization"
+template: "tutorial"
+primaryKeyword: "Cloudflare CDN基础配置与缓存原理"
+secondaryKeywords:
+  - "Cloudflare Cache Rules配置"
+  - "cf-cache-status状态解析"
+  - "Cache-Control与s-maxage"
+  - "动态会话绕过规则"
+searchIntent: "how-to"
+description: "深入解析 Cloudflare CDN 边缘缓存默认行为与 HTTP Cache-Control 优先级规则，提供现代 Cache Rules 配置方案（替代旧版 Page Rules），详解静态资产长缓存、HTML 安全边缘缓存及电商购物车/登录态绕过防串号实践。"
+directAnswer: "Cloudflare CDN 默认仅缓存常见静态扩展名文件（如 JS、CSS、图片与字体），对 HTML 页面默认透传不缓存（cf-cache-status: DYNAMIC）。规范配置应采用现代 Cache Rules 替代旧版 Page Rules：为带内容哈希的静态资源设置长效 Edge TTL；如需缓存 HTML 页面，必须严格设置基于 Cookie（如登录会话、购物车标识）及敏感路径（/checkout、/cart、/wp-admin）的 Bypass 绕过条件，并合理区分源站 s-maxage 与浏览器 max-age 控制，严防隐私页面缓存串号事故。"
+prerequisites:
+  - "域名 NS 已托管至 Cloudflare DNS 并对目标记录开启了橙色云朵代理（Proxied）"
+  - "已明确区分网站路径中哪些属于全员共享的公共页面，哪些包含用户私有会话与交易状态"
+  - "SSL/TLS 加密模式已正确配置为 Full (Strict) 且源站证书有效"
+parameters:
+  - name: "默认缓存范围"
+    value: "静态资源扩展名"
+    unit: "Default Cache"
+    note: "默认不包含 .html 或无扩展名动态路由，需显式通过规则或标头开启"
+  - name: "带哈希静态资源建议 TTL"
+    value: "31536000 (1 年) + immutable"
+    unit: "Cache-Control"
+    note: "适用于文件名包含 contenthash 的 JS/CSS/字体等构建产物"
+  - name: "浏览器缓存 vs 边缘缓存"
+    value: "max-age vs s-maxage"
+    unit: "HTTP Header"
+    note: "s-maxage 专控 CDN 边缘存活时间，max-age 控制客户端本地缓存"
+  - name: "常见命中状态头"
+    value: "HIT / MISS / BYPASS / DYNAMIC"
+    unit: "cf-cache-status"
+    note: "调试缓存规则是否按预期生效的首要诊断响应头"
+faq:
+  - question: "为什么我在 Cloudflare 设置了 Cache Everything，结果登录后台或退出登录后页面显示异常甚至串号？"
+    answer: "无条件对全站开启 Cache Everything 会强制把原本包含用户私有信息的 HTML（例如右上角显示用户名、购物车商品数量或后台管理面板）缓存在边缘节点并分发给后续其他访客，这是极高危的缓存串号隐患。正确配置绝不能用简单全站覆盖，而应在 Cache Rules 中显式叠加条件：仅当请求方法为 GET、且 Cookie 中不包含会话前缀（如 wordpress_logged_in_、session_id）且路径不匹配 /cart、/checkout、/account 时才 Eligible for cache。"
+  - question: "源站响应头里的 Cache-Control: no-store 或 private 和 Cloudflare Cache Rules 冲突时谁生效？"
+    answer: "在默认模式（Respect Existing Headers）下，Cloudflare 会严格遵守源站返回的 no-store、private 或 max-age=0，不写入边缘缓存；只有当你在 Cache Rules 中主动把 Edge TTL 设为 Override origin（强制覆盖源站）时，边缘才会强行缓存。但任何时候都不要对含 Set-Cookie 的响应强行覆盖缓存，否则会将认证 Cookie 一并缓存分发。"
+  - question: "旧版 Page Rules 和新版 Cache Rules 应该用哪一个？"
+    answer: "官方已明确将 Page Rules 标记为逐步淘汰的遗留功能（且免费版仅限 3 条）。新配置应全面使用 Rules -> Cache Rules，它支持基于路径、Cookie、HTTP 方法、查询字符串、国家/设备等多种精细逻辑组合，免费版即提供充足规则额度且支持更清晰的前后执行优先级。"
+sources:
+  - title: "Cloudflare 官方文档：Cloudflare 官方现代缓存规则引擎配置文档"
+    url: "https://developers.cloudflare.com/cache/how-to/cache-rules/"
+    publisher: "Cloudflare Docs"
+    verifiedAt: "2026-12-12"
+    summary: "Cloudflare 官方现代缓存规则引擎配置文档，替代旧版 Page Rules。"
+  - title: "Cloudflare 官方文档：列出 Cloudflare 默认缓存的所有静态文件扩展名及对 Set-Cookie、授权头的默认处置策略"
+    url: "https://developers.cloudflare.com/cache/concepts/default-cache-behavior/"
+    publisher: "Cloudflare Docs"
+    verifiedAt: "2026-12-12"
+    summary: "列出 Cloudflare 默认缓存的所有静态文件扩展名及对 Set-Cookie、授权头的默认处置策略。"
+  - title: "Cloudflare 官方文档：权威定义 HIT、MISS、EXPIRED、BYPASS、DYNAMIC 与 REVALIDATED 响应状态含义"
+    url: "https://developers.cloudflare.com/cache/concepts/cache-responses/"
+    publisher: "Cloudflare Docs"
+    verifiedAt: "2026-12-12"
+    summary: "权威定义 HIT、MISS、EXPIRED、BYPASS、DYNAMIC 与 REVALIDATED 响应状态含义。"
+relatedSlugs:
+  - "high-ttfb-diagnosis-optimization"
+  - "overseas-website-https-tls-deployment"
+  - "dns-record-types-independent-site-setup"
+  - "website-image-webp-avif-optimization"
+publishedAt: "2026-12-12"
+dateModified: "2026-12-12"
+verifiedAt: "2026-12-12"
+evidenceSummary: "依据 Cloudflare Cache Rules 官方文档、默认缓存扩展名清单及 cf-cache-status 响应头语义编写。"
+reviewStatus: "published"
+contentHash: "e73fb4dc9abfd783"
+author: "GlobalOps 研发工程组"
+diagramType: "cdn"
+commercialDisclosure: false
+featured: false
+---
+
+<DirectAnswer
+  title="核心配置结论"
+  summary="Cloudflare CDN 默认仅缓存常见静态扩展名文件（如 JS、CSS、图片与字体），对 HTML 页面默认透传不缓存（cf-cache-status: DYNAMIC）。规范配置应采用现代 Cache Rules 替代旧版 Page Rules：为带内容哈希的静态资源设置长效 Edge TTL；如需缓存 HTML 页面，必须严格设置基于 Cookie（如登录会话、购物车标识）及敏感路径（/checkout、/cart、/wp-admin）的 Bypass 绕过条件，并合理区分源站 s-maxage 与浏览器 max-age 控制，严防隐私页面缓存串号事故。"
+/>
+
+<Prerequisites
+  title="配置前置条件"
+  items={[
+    "域名 NS 已托管至 Cloudflare DNS 并对目标记录开启了橙色云朵代理（Proxied）",
+    "已明确区分网站路径中哪些属于全员共享的公共页面，哪些包含用户私有会话与交易状态",
+    "SSL/TLS 加密模式已正确配置为 Full (Strict) 且源站证书有效"
+  ]}
+/>
+
+## 一、Cloudflare 默认缓存边界与状态头解读
+
+很多团队把网站 DNS 接入 Cloudflare 并点亮橙色云朵（Proxied）后，以为全站就已经享受 CDN 加速了。事实上，**出于安全防串号考虑，Cloudflare 默认只缓存特定列表中的静态文件扩展名**（如 `.css`、`.js`、`.jpg`、`.webp`、`.woff2` 等），而对 HTML 页面、JSON API 接口以及响应头中包含 `Set-Cookie` 或 `Cache-Control: private` 的内容默认一概不缓存。
+
+验证任何 URL 缓存状态的最权威手段，是检查 HTTP 响应头中的 `cf-cache-status`：
+
+| `cf-cache-status` 取值 | 工程含义 | 常见原因与排查建议 |
+| :--- | :--- | :--- |
+| **`HIT`** | 命中边缘缓存直接返回 | 最理想状态，请求未回源，耗时通常仅数十毫秒 |
+| **`MISS`** | 可缓存但当前 POP 节点尚无缓存 | 首次访问该节点或缓存已被淘汰，连续请求第二次应变为 `HIT` |
+| **`EXPIRED`** | 边缘缓存已过期，回源重新拉取 | 正常周期更新；若频繁出现说明设置的 Edge TTL 过短 |
+| **`DYNAMIC`** | 该请求类型默认不具备缓存资格 | 典型见于未配 Cache Rules 的 HTML 页面或带 `Cache-Control: private` 响应 |
+| **`BYPASS`** | 主动匹配了绕过规则或源站返回 `no-store` | 用于 `/checkout`、`/cart`、已登录态或预览模式，符合预期设计 |
+| **`REVALIDATED`** | 边缘缓存过期后经 `If-None-Match` 校验返回 304 | 源站仅返回极小头部即延长边缘缓存，有效节省回源带宽 |
+
+<TechDiagram
+  type="cdn"
+  title="Cloudflare CDN 分层边缘缓存与动态会话绕过模型"
+  caption="静态资源与公共匿名 HTML 在边缘节点 HIT 命中；携带登录 Cookie 或访问结账、API 路径的请求按规则 BYPASS 直达源站。"
+/>
+
+## 二、HTTP `Cache-Control` 与边缘规则协同机制
+
+优秀的 CDN 架构不能只依赖控制台点击规则，源站 Web 服务器（Nginx / Next.js / WordPress）输出的 `Cache-Control` 响应头同样扮演着核心角色：
+
+```nginx
+# 1. 带构建内容哈希的静态文件（如 app.8f92a1.js）：允许浏览器和 CDN 同时缓存 1 年且不可变
+location /_next/static/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+
+# 2. 半动态公共 HTML 页面（如技术博客文章页）：
+# 浏览器本地只缓存 60 秒（max-age=60），但允许 Cloudflare 边缘节点缓存 1 小时（s-maxage=3600），
+# 并在过期后 24 小时内允许先返回旧缓存同时异步回源刷新（stale-while-revalidate）
+location /articles/ {
+    add_header Cache-Control "public, max-age=60, s-maxage=3600, stale-while-revalidate=86400";
+}
+```
+
+这里的工程精髓在于**区分 `max-age` 与 `s-maxage`**：如果给 HTML 页面设置了过长的浏览器 `max-age=86400`，一旦你更新了文章或修复了价格错误，即便你在 Cloudflare 后台点击了 Purge Cache（刷新 CDN），已经访问过旧版的老用户浏览器在 24 小时内依然会读取本地磁盘缓存而不发网络请求！通过设定极短的浏览器 `max-age`（甚至 `0, must-revalidate`）搭配较长的边缘 `s-maxage`，你就能在发布新内容后通过一行 API 调用瞬间清理全球边缘，让所有用户立刻看到最新版本。
+
+## 三、现代 Cache Rules 生产配置最佳实践
+
+请弃用旧版即将退役的 Page Rules，进入 Cloudflare 控制台 `Caching` -> `Cache Rules` 创建三条层次清晰的标准化规则（按优先级从高到低排列）：
+
+### 规则一：高危动态路径与登录态强制绕过（Bypass Cache，最高优先级）
+
+这条安全护栏规则必须置于最顶部，确保交易、后台与登录态流量绝不进入边缘缓存：
+- **匹配条件（When incoming requests match...）**：
+  - `URI Path` starts with `/wp-admin` **OR** `/checkout` **OR** `/cart` **OR** `/api/auth`
+  - **OR** `Cookie` contains `session_id=` **OR** `wordpress_logged_in_` **OR** `cart_items=`
+  - **OR** `Request Method` is not in `GET`, `HEAD`
+- **执行动作（Then...）**：
+  - Cache eligibility：**Bypass cache**
+
+### 规则二：带指纹的静态资源长效边缘缓存
+
+针对图片、字体及构建脚本最大化减少回源次数：
+- **匹配条件**：
+  - `File extension` is in `css`, `js`, `webp`, `avif`, `png`, `jpg`, `woff2`, `svg`
+- **执行动作**：
+  - Cache eligibility：**Eligible for cache**
+  - Edge TTL：Use cache-control header if present, bypass cache if not（或针对固定媒体目录设置为 1 个月）
+  - Browser TTL：Respect origin（遵循源站头，通常静态指纹资源设为 1 年）
+
+### 规则三：公共内容页面安全边缘缓存（可选，适用于博客/展示站）
+
+当且仅当确认规则一已严密覆盖全部私有状态后，针对匿名访客的公共文章或产品列表页启用边缘缓存：
+- **匹配条件**：
+  - `URI Path` starts with `/articles/` **OR** `/products/`
+  - **AND** `Query String` does not contain `preview=true`
+- **执行动作**：
+  - Cache eligibility：**Eligible for cache**
+  - Edge TTL：Respect origin（建议配合源站 `s-maxage`）或指定如 `2 hours`（仅限无私有数据的纯展示路由）
+
+## 四、缓存 Key（Cache Key）陷阱与自动化刷新排查
+
+1. **忽略多余营销跟踪参数导致缓存命中率暴跌**：海外独立站常从 Meta、Google Ads 带来大量携带 `?fbclid=...` 或 `?utm_source=...` 的落地页访问。默认情况下 Cloudflare 把完整 Query String 纳入 Cache Key，导致 100 个带上不同 `fbclid` 的广告点击被当成 100 个完全不同的 URL 全部穿透回源（`MISS`）。可在付费版自定义 Cache Key 中忽略指定营销参数，或确保源站页面渲染不依赖这些前端统计参数。
+2. **严防 `Vary` 头与移动端差异化适配踩坑**：如果你的源站针对桌面端和手机端同一 URL 输出了**两份完全不同的 HTML**，而没有做分离或未开启设备维度缓存键，边缘节点可能会把桌面版 HTML 缓存错发给手机用户。现代站点推荐全面采用响应式 CSS 布局统一输出同一份 HTML，避免按 User-Agent 分裂缓存。
+3. **CI/CD 发版后自动精准清缓存**：每次通过 GitHub Actions 完成静态资源或文章更新发布后，应调用 Cloudflare Purge Cache API 按精确 URL 列表或 Cache Tag 精准刷新变更页面，避免动辄点击“Purge Everything（清空全站）”造成所有边缘节点同时回源击穿源站数据库。
+
+```bash
+# 通过 Cloudflare API 精准清理已更新的页面 URL 缓存（推荐集成至部署脚本末尾）
+curl -X POST "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
+  -H "Authorization: Bearer ${CF_API_TOKEN}" \
+  -H "Content-Type: application/json" \
+  --data '{"files":["https://www.example-ops.org/articles/new-post/","https://www.example-ops.org/sitemap.xml"]}'
+```
+
+<ParameterTable
+  title="Cloudflare CDN 缓存策略核心控制参数"
+  rows={[
+    { name: "默认缓存范围", value: "静态资源扩展名", unit: "Default Cache", note: "默认不包含 .html 或无扩展名动态路由，需显式通过规则或标头开启" },
+    { name: "带哈希静态资源建议 TTL", value: "31536000 (1 年) + immutable", unit: "Cache-Control", note: "适用于文件名包含 contenthash 的 JS/CSS/字体等构建产物" },
+    { name: "浏览器缓存 vs 边缘缓存", value: "max-age vs s-maxage", unit: "HTTP Header", note: "s-maxage 专控 CDN 边缘存活时间，max-age 控制客户端本地缓存" },
+    { name: "常见命中状态头", value: "HIT / MISS / BYPASS / DYNAMIC", unit: "cf-cache-status", note: "调试缓存规则是否按预期生效的首要诊断响应头" }
+  ]}
+/>
+
+<FaqBlock
+  title="常见配置疑问解答（FAQ）"
+  items={[
+    {
+      question: "为什么我在 Cloudflare 设置了 Cache Everything，结果登录后台或退出登录后页面显示异常甚至串号？",
+      answer: "无条件对全站开启 Cache Everything 会强制把原本包含用户私有信息的 HTML（例如右上角显示用户名、购物车商品数量或后台管理面板）缓存在边缘节点并分发给后续其他访客，这是极高危的缓存串号隐患。正确配置绝不能用简单全站覆盖，而应在 Cache Rules 中显式叠加条件：仅当请求方法为 GET、且 Cookie 中不包含会话前缀（如 wordpress_logged_in_、session_id）且路径不匹配 /cart、/checkout、/account 时才 Eligible for cache。"
+    },
+    {
+      question: "源站响应头里的 Cache-Control: no-store 或 private 和 Cloudflare Cache Rules 冲突时谁生效？",
+      answer: "在默认模式（Respect Existing Headers）下，Cloudflare 会严格遵守源站返回的 no-store、private 或 max-age=0，不写入边缘缓存；只有当你在 Cache Rules 中主动把 Edge TTL 设为 Override origin（强制覆盖源站）时，边缘才会强行缓存。但任何时候都不要对含 Set-Cookie 的响应强行覆盖缓存，否则会将认证 Cookie 一并缓存分发。"
+    },
+    {
+      question: "旧版 Page Rules 和新版 Cache Rules 应该用哪一个？",
+      answer: "官方已明确将 Page Rules 标记为逐步淘汰的遗留功能（且免费版仅限 3 条）。新配置应全面使用 Rules -> Cache Rules，它支持基于路径、Cookie、HTTP 方法、查询字符串、国家/设备等多种精细逻辑组合，免费版即提供充足规则额度且支持更清晰的前后执行优先级。"
+    }
+  ]}
+/>
+
+<SourceList
+  title="官方参考来源与核验记录"
+  sources={[
+    {
+      title: "Cloudflare 官方文档：Cloudflare 官方现代缓存规则引擎配置文档",
+      url: "https://developers.cloudflare.com/cache/how-to/cache-rules/",
+      publisher: "Cloudflare Docs",
+      verifiedAt: "2026-12-12",
+      summary: "Cloudflare 官方现代缓存规则引擎配置文档，替代旧版 Page Rules。"
+    },
+    {
+      title: "Cloudflare 官方文档：列出 Cloudflare 默认缓存的所有静态文件扩展名及对 Set-Cookie、授权头的默认处置策略",
+      url: "https://developers.cloudflare.com/cache/concepts/default-cache-behavior/",
+      publisher: "Cloudflare Docs",
+      verifiedAt: "2026-12-12",
+      summary: "列出 Cloudflare 默认缓存的所有静态文件扩展名及对 Set-Cookie、授权头的默认处置策略。"
+    },
+    {
+      title: "Cloudflare 官方文档：权威定义 HIT、MISS、EXPIRED、BYPASS、DYNAMIC 与 REVALIDATED 响应状态含义",
+      url: "https://developers.cloudflare.com/cache/concepts/cache-responses/",
+      publisher: "Cloudflare Docs",
+      verifiedAt: "2026-12-12",
+      summary: "权威定义 HIT、MISS、EXPIRED、BYPASS、DYNAMIC 与 REVALIDATED 响应状态含义。"
+    }
+  ]}
+/>

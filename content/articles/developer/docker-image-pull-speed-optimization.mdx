@@ -1,0 +1,285 @@
+---
+id: art-109
+backlogNumber: 109
+title: Docker Pull 报 TLS handshake timeout 镜像拉取失败怎么解决？
+slug: docker-image-pull-speed-optimization
+category: developer
+topic: github-acceleration
+template: tutorial
+primaryKeyword: Docker Pull报TLS超时失败怎么解决
+secondaryKeywords:
+  - Docker镜像拉取速度优化
+  - daemon.json配置
+  - Docker Pull-Through Cache
+  - Docker Hub速率限制
+  - OCI镜像分层Digest校验
+searchIntent: how-to
+description: >-
+  详解 Docker 镜像分层拉取机制与 Hub 限流规则，提供 /etc/docker/daemon.json 并发与镜像加速配置、systemd
+  代理注入规范、以及企业自建 Pull-Through Cache 代理缓存仓库的工程落地方案。
+directAnswer: >-
+  优化 Docker 镜像拉取速度的核心在于缩短 Blob 层回源路径并规避公共仓库速率限制。单机环境可在 /etc/docker/daemon.json
+  中合理配置 registry-mirrors 与 max-concurrent-downloads，并通过 systemd drop-in 为
+  dockerd 守护进程注入合规 HTTP/HTTPS 代理；多节点或生产团队则应依据 Docker 官方规范在海外可信节点自建 Pull-Through
+  Cache（Registry 代理缓存）或 Harbor 仓库，并在关键发布流程使用 sha256 Digest 锁定镜像完整性。
+prerequisites:
+  - 宿主主机已安装 Docker Engine 24.0+ 并具备 sudo/root 系统服务重启权限
+  - 明确区分 Docker CLI 客户端环境变量与 dockerd 后台守护进程的网络隔离边界
+  - 若部署团队级 Pull-Through Cache，需准备具备充足磁盘与低延迟接入的缓存主机
+parameters:
+  - name: 守护进程主配置文件
+    value: /etc/docker/daemon.json
+    unit: JSON
+    note: 用于设置 registry-mirrors、最大并发下载数及存储驱动参数
+  - name: 默认并发下载层数
+    value: '3'
+    unit: max-concurrent-downloads
+    note: 可依据网络带宽适度调优至 5~8，弱网环境下调高反而易触发超时
+  - name: systemd 代理注入路径
+    value: /etc/systemd/system/docker.service.d/http-proxy.conf
+    unit: systemd Drop-in
+    note: docker pull 实际由 dockerd 发起，终端 export HTTP_PROXY 对拉取无效
+  - name: 私有缓存运行模式
+    value: REGISTRY_PROXY_REMOTEURL
+    unit: Pull-Through Cache
+    note: 'Docker 官方 registry:2 镜像开启只读缓存代理的核心环境变量'
+faq:
+  - question: 为什么在终端里 export HTTPS_PROXY 后，git 和 curl 都变快了，执行 docker pull 却依然直接走本地超时？
+    answer: >-
+      因为 Docker 采用 C/S 架构，你在终端输入的 docker pull 命令只是向本地 dockerd 守护进程发送了一条 REST
+      指令，真正的 HTTPS 镜像拉取连接是由后台以 systemd 服务运行的 dockerd 进程发起的。它不会继承当前交互式 Shell
+      的环境变量，必须通过 /etc/systemd/system/docker.service.d/http-proxy.conf 注入代理并重载
+      daemon。
+  - question: 公共第三方 Docker 镜像加速站经常失效或报证书错误，根本原因是什么？
+    answer: >-
+      一方面，开源社区或高校维护的公共加速节点常因带宽成本与滥用压力随时调整白名单或下线；另一方面，Docker Hub 实行严格的匿名与免费账号
+      Pull Rate Limit 策略，共享 IP 池极易迅速耗尽配额返回 429 Too Many
+      Requests。对于企业或长期研发项目，依赖非官方公开加速站既不稳定也存在基础镜像被替换的安全隐患。
+  - question: 如何在 Dockerfile 或生产编排中防止拉取的镜像被中间缓存节点意外替换？
+    answer: >-
+      标签（如 :latest 或 :20-alpine）是可变的指针，而基于内容寻址的镜像摘要（Digest，如
+      node@sha256:...）是密码学不可变的。在生产部署或基础镜像引用时使用完整 Digest，并在启用 Docker Content
+      Trust 或 Cosign 验签后，即使底层经由缓存代理拉取，任何字节级篡改都会在校验环节被立刻阻断。
+sources:
+  - title: Docker 官方文档：Docker 官方 Pull-Through Cache 架构与配置指南
+    url: 'https://docs.docker.com/docker-hub/image-registry-pull-through-cache/'
+    publisher: Docker Docs
+    verifiedAt: '2026-12-12'
+    summary: Docker 官方 Pull-Through Cache 架构与配置指南，用于加速内网拉取并缓解 Hub 速率限制。
+  - title: Docker 官方文档：Docker 守护进程网络代理官方配置文档
+    url: 'https://docs.docker.com/engine/daemon/proxy/'
+    publisher: Docker Docs
+    verifiedAt: '2026-12-12'
+    summary: Docker 守护进程网络代理官方配置文档，涵盖 systemd drop-in 与 daemon.json 现代配置法。
+  - title: Docker 官方文档：dockerd 配置文件加载、热重载（SIGHUP）与并发下载参数控制机制
+    url: 'https://docs.docker.com/engine/daemon/'
+    publisher: Docker Docs
+    verifiedAt: '2026-12-12'
+    summary: 说明 dockerd 配置文件加载、热重载（SIGHUP）与并发下载参数控制机制。
+relatedSlugs:
+  - github-releases-download-failure-fix
+  - npm-dependency-slow-download-diagnostics
+  - developer-overseas-vps-selection
+  - overseas-website-https-tls-deployment
+publishedAt: '2026-12-12'
+dateModified: '2026-12-12'
+verifiedAt: '2026-12-12'
+evidenceSummary: 依据 Docker Docs 守护进程代理配置、Pull-Through Cache 架构与 OCI 镜像内容寻址规范编写。
+reviewStatus: published
+contentHash: e55ffc1bc0b3ac5f
+author: GlobalOps 研发工程组
+diagramType: cdn
+commercialDisclosure: true
+featured: false
+---
+
+<DirectAnswer
+  title="核心工程结论"
+  summary="优化 Docker 镜像拉取速度的核心在于缩短 Blob 层回源路径并规避公共仓库速率限制。单机环境可在 /etc/docker/daemon.json 中合理配置 registry-mirrors 与 max-concurrent-downloads，并通过 systemd drop-in 为 dockerd 守护进程注入合规 HTTP/HTTPS 代理；多节点或生产团队则应依据 Docker 官方规范在海外可信节点自建 Pull-Through Cache（Registry 代理缓存）或 Harbor 仓库，并在关键发布流程使用 sha256 Digest 锁定镜像完整性。"
+/>
+
+<Prerequisites
+  title="配置优化前置条件"
+  items={[
+    "宿主主机已安装 Docker Engine 24.0+ 并具备 sudo/root 系统服务重启权限",
+    "明确区分 Docker CLI 客户端环境变量与 dockerd 后台守护进程的网络隔离边界",
+    "若部署团队级 Pull-Through Cache，需准备具备充足磁盘与低延迟接入的缓存主机"
+  ]}
+/>
+
+## 一、OCI 镜像拉取机制与跨洋慢卡的底层成因
+
+当你执行 `docker pull nginx:alpine` 时，客户端并不是直接下载一个单体压缩文件，而是要依次完成至少三次不同域名的 HTTPS 交互：
+
+1. **鉴权与 Bearer Token 获取（`auth.docker.io`）**：即使拉取公开镜像，客户端也必须先向认证服务端申请一个短期只读拉取令牌。
+2. **Manifest 清单拉取（`registry-1.docker.io`）**：根据 CPU 架构（`linux/amd64` 或 `linux/arm64`）解析多架构 Manifest List，获取镜像所需的各个 Layer SHA-256 清单。
+3. **302 重定向并发下载 Blob 层（Cloudflare / AWS S3 CDN）**：每一个镜像层（Blob）都会重定向至底层对象存储 CDN。当其中某一层基础镜像体积较大（如数百 MB 的 Python/JDK 运行时）且跨洋链路丢包时，整个拉取队列就会卡死在 `Extracting` 前的 `Downloading` 阶段，或者直接遭遇 `TLS handshake timeout`。
+
+此外，Docker Hub 对未登录匿名 IP 及免费账号设有滑动窗口拉取次数限制（Pull Rate Limit）。多人共用同一办公出口或云平台共享 NAT IP 时，极易收到 `toomanyrequests: You have reached your pull rate limit` 报错。
+
+<TechDiagram
+  type="cdn"
+  title="Docker Pull-Through Cache 分层缓存与回源加速架构"
+  caption="内网研发节点优先从自有 Pull-Through Cache 读取已缓存镜像层（HIT），仅在首次缺失或 Manifest 变更时经受控出口回源校验。"
+/>
+
+## 二、单机场景：正确配置 daemon.json 与守护进程代理
+
+很多开发者发现即便本地终端开启了合法代理，`docker pull` 依然超时。原因在于 `dockerd` 是作为系统后台服务运行的，**它不读取终端 Shell 的 `HTTP_PROXY` 环境变量**。
+
+### 方法 A：配置 systemd Drop-in 守护进程代理（Docker 23+ 亦可在 daemon.json 设置）
+
+在 Linux 服务器上，依据 Docker 官方文档创建 systemd 覆盖配置（确保将内部地址与私有仓库排除在 `NO_PROXY` 之外）：
+
+```bash
+sudo mkdir -p /etc/systemd/system/docker.service.d
+cat <<'EOF' | sudo tee /etc/systemd/system/docker.service.d/http-proxy.conf
+[Service]
+Environment="HTTP_PROXY=http://127.0.0.1:7890"
+Environment="HTTPS_PROXY=http://127.0.0.1:7890"
+Environment="NO_PROXY=localhost,127.0.0.1,docker-registry.internal,.local"
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+
+验证代理配置是否成功生效：
+
+```bash
+docker info --format '{{.HTTPProxy}} | {{.HTTPSProxy}} | {{.NoProxy}}'
+```
+
+### 方法 B：调优 `/etc/docker/daemon.json` 镜像加速与并发参数
+
+如果你已经拥有企业内网搭建的可信代理缓存地址，或需要调整默认并发流数，可编辑 `/etc/docker/daemon.json`（注意确保 JSON 格式完全合法，无多余尾随逗号）：
+
+```json
+{
+  "registry-mirrors": [
+    "https://registry-cache.internal.company.com"
+  ],
+  "max-concurrent-downloads": 5,
+  "max-concurrent-uploads": 3,
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "50m",
+    "max-file": "3"
+  }
+}
+```
+
+配置完成后验证 JSON 语法并平滑重启服务：
+
+```bash
+python3 -m json.tool /etc/docker/daemon.json > /dev/null && sudo systemctl restart docker
+```
+
+## 三、团队级实战：自建 Pull-Through Cache 私有缓存仓库
+
+对于跨境研发团队、CI 构建集群或拥有多台生产节点的架构，依赖外部公开免费镜像站极不可靠。Docker 官方提供了零代码改造的 **Pull-Through Cache** 方案，只需在一台网络连通良好的海外云主机或内网可出海网关机上运行官方 `registry:2` 容器，即可为全团队提供高速、合规且自带速率缓存的加速代理。
+
+| 加速方案对比 | 公共第三方镜像站 | 单机 systemd 代理 | 自建 Pull-Through Cache / Harbor |
+| :--- | :--- | :--- | :--- |
+| **可用性与稳定性** | 低（易受限流或随时关停） | 中高（依赖单机出口质量） | 高（团队独享，热层本地命中秒级完成） |
+| **Docker Hub 429 规避** | 差（多用户共享配额易耗尽） | 需配合登录账号提高配额 | 优（缓存层命中不消耗上游 Pull 配额） |
+| **多节点跨区流量节省** | 无内部复用 | 每台构建机重复消耗跨境带宽 | 极佳（百台节点仅需首次回源拉取一次） |
+| **供应链安全可控度** | 存在不可信中间篡改风险 | 直连官方源，可控度高 | 极高（可结合私有证书、Digest 与安全扫描） |
+
+### 使用 Docker Compose 一键部署只读 Pull-Through Cache
+
+在缓存主机上准备 `docker-compose.yml`（生产外网暴露时务必在前方挂载 Nginx/Caddy TLS 证书及基础认证）：
+
+```yaml
+services:
+  registry-mirror:
+    image: registry:2.8
+    container_name: docker-pull-through-cache
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      REGISTRY_PROXY_REMOTEURL: "https://registry-1.docker.io"
+      REGISTRY_PROXY_USERNAME: "${DOCKER_HUB_USER}"
+      REGISTRY_PROXY_PASSWORD: "${DOCKER_HUB_PAT}"
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"
+    volumes:
+      - /data/docker-registry-cache:/var/lib/registry
+```
+
+注意在配置中填入已认证的 Docker Hub 只读 Personal Access Token（PAT），可以让缓存代理向 Docker Hub 回源时拥有已登录用户的较高拉取限额，同时内网数十台 CI Runner 通过 `registry-mirrors` 指向该缓存后，命中相同基础镜像层（如 `alpine`、`debian`、`node`）时完全不消耗外部限额。
+
+## 四、多仓库镜像源管理与完整性验证技巧
+
+除了默认的 Docker Hub（`docker.io`），现代研发还大量依赖 GitHub Container Registry（`ghcr.io`）、Google Artifact Registry（`gcr.io` / `pkg.dev`）以及 Kubernetes 社区仓库（`registry.k8s.io`）。
+
+1. **`registry-mirrors` 仅拦截 `docker.io`**：需要特别注意的是，`daemon.json` 中的 `registry-mirrors` 仅对默认 Docker Hub 域名生效，不会自动拦截 `ghcr.io` 或 `quay.io`。针对多上游仓库，推荐在企业内部署 **Harbor Proxy Cache**，为每个上游仓库建立独立映射项目（如 `harbor.internal/ghcr/...`）。
+2. **使用 Digest 固化基础设施镜像**：在生产环境 `Dockerfile` 或 `compose.yaml` 中，对核心基础镜像附加不可变哈希摘要：
+
+```dockerfile
+# 同时指定人类可读标签与不可变内容摘要
+FROM node:20.18-alpine@sha256:c13b26e7e602ef2f1074aef304ce6e9b7dd284c419b35d89fcf3cc8e44a8def9
+```
+
+3. **拉取故障快捷诊断命令**：当某次 `docker pull` 失败时，先用 `curl` 检查对 `registry-1.docker.io/v2/` 的 TLS 握手以及 `401 Unauthorized` 标准挑战头是否正常返回，即可快速排除镜像自身问题：
+
+```bash
+curl -ILv --connect-timeout 10 https://registry-1.docker.io/v2/
+```
+
+<ParameterTable
+  title="Docker 镜像拉取优化与守护进程关键参数"
+  rows={[
+    { name: "守护进程主配置文件", value: "/etc/docker/daemon.json", unit: "JSON", note: "用于设置 registry-mirrors、最大并发下载数及存储驱动参数" },
+    { name: "默认并发下载层数", value: "3", unit: "max-concurrent-downloads", note: "可依据网络带宽适度调优至 5~8，弱网环境下调高反而易触发超时" },
+    { name: "systemd 代理注入路径", value: "/etc/systemd/system/docker.service.d/http-proxy.conf", unit: "systemd Drop-in", note: "docker pull 实际由 dockerd 发起，终端 export HTTP_PROXY 对拉取无效" },
+    { name: "私有缓存运行模式", value: "REGISTRY_PROXY_REMOTEURL", unit: "Pull-Through Cache", note: "Docker 官方 registry:2 镜像开启只读缓存代理的核心环境变量" }
+  ]}
+/>
+
+<FaqBlock
+  title="常见排查疑问解答（FAQ）"
+  items={[
+    {
+      question: "为什么在终端里 export HTTPS_PROXY 后，git 和 curl 都变快了，执行 docker pull 却依然直接走本地超时？",
+      answer: "因为 Docker 采用 C/S 架构，你在终端输入的 docker pull 命令只是向本地 dockerd 守护进程发送了一条 REST 指令，真正的 HTTPS 镜像拉取连接是由后台以 systemd 服务运行的 dockerd 进程发起的。它不会继承当前交互式 Shell 的环境变量，必须通过 /etc/systemd/system/docker.service.d/http-proxy.conf 注入代理并重载 daemon。"
+    },
+    {
+      question: "公共第三方 Docker 镜像加速站经常失效或报证书错误，根本原因是什么？",
+      answer: "一方面，开源社区或高校维护的公共加速节点常因带宽成本与滥用压力随时调整白名单或下线；另一方面，Docker Hub 实行严格的匿名与免费账号 Pull Rate Limit 策略，共享 IP 池极易迅速耗尽配额返回 429 Too Many Requests。对于企业或长期研发项目，依赖非官方公开加速站既不稳定也存在基础镜像被替换的安全隐患。"
+    },
+    {
+      question: "如何在 Dockerfile 或生产编排中防止拉取的镜像被中间缓存节点意外替换？",
+      answer: "标签（如 :latest 或 :20-alpine）是可变的指针，而基于内容寻址的镜像摘要（Digest，如 node@sha256:...）是密码学不可变的。在生产部署或基础镜像引用时使用完整 Digest，并在启用 Docker Content Trust 或 Cosign 验签后，即使底层经由缓存代理拉取，任何字节级篡改都会在校验环节被立刻阻断。"
+    }
+  ]}
+/>
+
+<SourceList
+  title="官方参考来源与核验记录"
+  sources={[
+    {
+      title: "Docker 官方文档：Docker 官方 Pull-Through Cache 架构与配置指南",
+      url: "https://docs.docker.com/docker-hub/image-registry-pull-through-cache/",
+      publisher: "Docker Docs",
+      verifiedAt: "2026-12-12",
+      summary: "Docker 官方 Pull-Through Cache 架构与配置指南，用于加速内网拉取并缓解 Hub 速率限制。"
+    },
+    {
+      title: "Docker 官方文档：Docker 守护进程网络代理官方配置文档",
+      url: "https://docs.docker.com/engine/daemon/proxy/",
+      publisher: "Docker Docs",
+      verifiedAt: "2026-12-12",
+      summary: "Docker 守护进程网络代理官方配置文档，涵盖 systemd drop-in 与 daemon.json 现代配置法。"
+    },
+    {
+      title: "Docker 官方文档：dockerd 配置文件加载、热重载（SIGHUP）与并发下载参数控制机制",
+      url: "https://docs.docker.com/engine/daemon/",
+      publisher: "Docker Docs",
+      verifiedAt: "2026-12-12",
+      summary: "说明 dockerd 配置文件加载、热重载（SIGHUP）与并发下载参数控制机制。"
+    }
+  ]}
+/>
+
+<CommercialDisclosure />

@@ -1,0 +1,45 @@
+{
+  "name": "globalops-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "GlobalOps V2.0 出海技术志 - 独立跨境电商工具与企业出海网络技术媒体",
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/build-search-index.mjs && next build && npx pagefind --site out",
+    "start": "node scripts/serve-static.mjs 4173",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "content:bootstrap": "node scripts/content-bootstrap.mjs",
+    "content:weekly": "node scripts/content-weekly.mjs",
+    "content:validate": "node scripts/content-validate.mjs",
+    "content:links": "node scripts/content-links.mjs",
+    "content:submit": "node scripts/content-submit.mjs",
+    "content:rollback": "node scripts/content-rollback.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "gray-matter": "^4.0.3",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.16.0",
+    "next": "^15.3.3",
+    "next-mdx-remote": "^5.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "reading-time": "^1.5.0",
+    "remark-gfm": "^4.0.1",
+    "tailwind-merge": "^3.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^22.15.29",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "pagefind": "^1.3.0",
+    "postcss": "^8.5.4",
+    "tailwindcss": "^4.1.8",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

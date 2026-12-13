@@ -1,0 +1,196 @@
+---
+id: art-090
+backlogNumber: 90
+title: 海外商业注册与海关数据网站打不开报 ERR_TIMED_OUT 怎么解决？
+slug: overseas-business-data-lookup-directory
+category: resources
+topic: ecommerce-acceleration
+template: encyclopedia
+primaryKeyword: 海外商业数据网站报超时怎么解决
+secondaryKeywords:
+  - 海外商业数据查询网站大全
+  - 海外企业资质工商查询
+  - 美国SEC EDGAR财报检索
+  - 欧盟VAT税号验证VIES
+  - 英国Companies House查询
+searchIntent: informational
+description: >-
+  系统整理海外商业尽调、B2B 客户背景核验与跨境合规必备的官方数据门户，涵盖美国 SEC EDGAR、英国 Companies House、欧盟 VIES
+  VAT 校验及世界知识产权组织商标检索与 API 规范。
+directAnswer: >-
+  核验海外客户资质与商业数据应坚持「官方一手登记库优先于商业爬虫汇总站」。查询美国上市公司财报与股权结构使用 SEC EDGAR；核验英国公司存续与董事使用
+  GOV.UK Companies House；确认欧盟 B2B 买家税号有效性直连 EC VIES；检索全球商标冲突使用 WIPO Global Brand
+  Database。程序化调用官方开放接口时必须严格遵守 User-Agent 声明与请求速率限制。
+prerequisites:
+  - 收集待核验海外实体的准确法定注册名称（Legal Name）、所在司法辖区、注册编号或 VAT 税号。
+  - 明确区分「政府强制公开登记库（免费一手权威）」与「第三方商业情报汇总库（需注意数据滞后与订阅授权）」。
+  - 通过命令行或浏览器查询官方 API 时，配置符合规范的身份标识（如 SEC 要求的联系方式 User-Agent）。
+parameters:
+  - name: SEC EDGAR 请求速率限制
+    value: ≤ 10 requests/sec
+    unit: API 配额
+    note: SEC 官方明确要求自动化请求携带含联系邮箱的 User-Agent 请求头且不超频。
+  - name: 欧盟 VIES 校验性质
+    value: 实时直连成员国税局
+    unit: VAT 验证
+    note: 返回有效/无效状态及唯一 Consultation Number，建议导出存档用于零税率退税凭证。
+  - name: 英国 Companies House
+    value: 免费公开登记与 API
+    unit: GOV.UK
+    note: 涵盖公司状态、PSC 实际控制人、财务摘要与历史地址变更记录。
+  - name: 域名与主体核验协议
+    value: RDAP (HTTPS JSON)
+    unit: RFC 7480+
+    note: 取代传统明文 WHOIS，提供标准化的域名注册商与创建时间结构化查询。
+faq:
+  - question: 为什么查询美国非上市有限责任公司（LLC）在 SEC EDGAR 上搜不到记录？
+    answer: >-
+      SEC EDGAR 主要收录在美国公开募股（IPO）的上市公司、基金及特定规模以上的发行人提交的联邦监管文件（如 Form
+      10-K、S-1）。美国的普通非上市 LLC 或 Inc. 是在各州州务卿办公室（Secretary of
+      State，如特拉华州、怀俄明州或加州企业检索门户）注册管理的，需前往对应注册州的官方检索页核验。
+  - question: 向欧盟 B2B 客户开具跨境商业发票前，为什么一定要在 EC VIES 留存校验记录？
+    answer: >-
+      在欧盟跨境 B2B 贸易及适用 VAT 逆向征税（Reverse
+      Charge）机制时，卖家有法定义务证明买家持有一枚在交易发生时点合法有效的欧盟增值税号。通过官方 VIES
+      门户输入卖家与买家税号，系统会生成一个带时间戳的 Consultation Number 回执号，这是应对后续税务审计的核心凭证。
+  - question: 查询海外商业数据时，如果官方 API 返回 403 Forbidden 是什么原因？
+    answer: >-
+      以美国 SEC EDGAR 为例，其服务器严厉拦截缺失或使用默认爬虫库标识（如 `python-requests` 或 `curl`
+      默认头）的请求。开发者必须在 HTTP 请求头中按官方规范设置格式为 `Sample Company Name
+      AdminContact@<sample company domain>.com` 的合法 User-Agent，并将并发严格控制在每秒 10
+      次以内。
+sources:
+  - title: U.S. Securities and Exchange Commission：美国证监会官方企业信息披露与财报检索系统
+    url: 'https://www.sec.gov/edgar/searchedgar/companysearch'
+    publisher: U.S. Securities and Exchange Commission
+    verifiedAt: '2026-12-12'
+    summary: 美国证监会官方企业信息披露与财报检索系统，提供免费公开的公司申报历史与 API 访问准则。
+  - title: UK Government：英国政府官方企业注册处检索服务
+    url: 'https://www.gov.uk/get-information-about-a-company'
+    publisher: UK Government
+    verifiedAt: '2026-12-12'
+    summary: 英国政府官方企业注册处检索服务，免费查验英国公司存续状态、董事、实际控制人与年度账目。
+  - title: European Commission：欧盟委员会官方增值税号实时交换验证系统
+    url: 'https://ec.europa.eu/taxation_customs/vies/'
+    publisher: European Commission
+    verifiedAt: '2026-12-12'
+    summary: 欧盟委员会官方增值税号实时交换验证系统，用于核查欧盟 B2B 交易方税号的有效性。
+relatedSlugs:
+  - global-practical-websites-directory
+  - global-open-data-public-apis-list
+  - overseas-design-assets-licensing-guide
+  - international-payment-account-security-basics
+publishedAt: '2026-12-12'
+dateModified: '2026-12-12'
+verifiedAt: '2026-12-12'
+evidenceSummary: >-
+  本文基于美国 SEC EDGAR、英国 GOV.UK Companies House 及欧盟委员会 VIES
+  官方公开入口核验编写，详述跨国尽调的权威一手数据源、API 调用合规规范与常见限制。
+reviewStatus: published
+contentHash: eb1a41570955e7c4
+author: GlobalOps 全球工具编辑组
+diagramType: workflow
+commercialDisclosure: false
+featured: false
+---
+
+<DirectAnswer title="核心结论" summary="核验海外客户资质与商业数据应坚持「官方一手登记库优先于商业爬虫汇总站」。查询美国上市公司财报与股权结构使用 SEC EDGAR；核验英国公司存续与董事使用 GOV.UK Companies House；确认欧盟 B2B 买家税号有效性直连 EC VIES；检索全球商标冲突使用 WIPO Global Brand Database。程序化调用官方开放接口时必须严格遵守 User-Agent 声明与请求速率限制。" />
+
+<Prerequisites items={[
+  "收集待核验海外实体的准确法定注册名称（Legal Name）、所在司法辖区、注册编号或 VAT 税号。",
+  "明确区分「政府强制公开登记库（免费一手权威）」与「第三方商业情报汇总库（需注意数据滞后与订阅授权）」。",
+  "通过命令行或浏览器查询官方 API 时，配置符合规范的身份标识（如 SEC 要求的联系方式 User-Agent）。"
+]} />
+
+在跨境 B2B 接单、海外经销商准入、独立站竞品市场规模测算以及品牌商标防侵权排查中，可靠的商业数据是决策和风控的底座。然而商业信息聚合平台往往价格高昂且存在同步延迟，出海从业者应当优先掌握各国政府、金融监管机构及国际组织维护的免费一手商业数据源。
+
+## 一、全球权威免费商业数据查询门户大全
+
+| 数据类别 | 平台名称 | 官方查询入口 | 覆盖区域与核心字段 | 费用与访问准入 |
+| :--- | :--- | :--- | :--- | :--- |
+| 上市公司财报与风险披露 | SEC EDGAR | `sec.gov/edgar/searchedgar/companysearch` | 美国上市及发债企业 10-K 年报、高管持股与供应链风险 | 完全免费；支持免密钥 JSON API（须规范 User-Agent） |
+| 英国工商主体与实控人 | Companies House | `gov.uk/get-information-about-a-company` | 英国注册公司存续状态、董事、PSC 实控人及PDF财报 | 完全免费公开检索；API 仅需免费申请 Developer Key |
+| 欧盟增值税号核验 | EC VIES | `ec.europa.eu/taxation_customs/vies` | 欧盟 27 国企业 VAT 税号实时有效性及注册地址回执 | 完全免费，直接实时查询各成员国税局节点 |
+| 全球商标与品牌查重 | WIPO Global Brand | `branddb.wipo.int` | 覆盖马德里国际注册及美国、欧盟、日本等数十国商标库 | 完全免费，支持文字、尼斯分类与近似图像检索 |
+| 网站流量与技术栈洞察 | CrUX / BuiltWith | `developer.chrome.com/docs/crux` | 公开域名 Chrome 真实体验性能与前端 CMS/CDN 技术栈 | CrUX 完全免费；商业技术栈深度导出需按量付费 |
+| 域名归属与注册时间核验 | ICANN RDAP | `lookup.icann.org` | 全球通用顶级域名注册商、注册日期、到期日与状态码 | 完全免费，基于标准 HTTPS JSON 协议返回 |
+
+## 二、典型海外尽调工作流：多源交叉核验实战
+
+收到一封自称欧洲某大型连锁采购商的大额询盘邮件时，切勿仅凭对方邮件签名档或精美的官网就给予赊账账期。标准的一手交叉核验流程如下：
+
+1. **核验企业域名可信度（RDAP）**：检查发件人域名注册时间是否过短（如刚注册不到 30 天）、注册商是否异常。
+2. **核验工商存续与税号（Companies House / VIES）**：核对采购商主体是否处于 `Active` 正常存续状态（警惕处于 `Dissolved` 注销或 `Liquidation` 清算状态的公司），并通过 VIES 验证其提供的 VAT 税号与公司名称是否真实匹配。
+3. **追踪关联公开披露（SEC EDGAR / 州务卿网站）**：若对方为大型集团子公司，可通过 SEC 10-K 报告中的 Exhibit 21（子公司清单）确认从属关系。
+
+<TechDiagram type="workflow" title="出海企业 B2B 客户资质多源交叉尽调流" caption="依次核验发件域名注册生命周期、当地工商存续状态、税号回执及知识产权冲突，避免商业欺诈与呆坏账。" />
+
+## 三、遵循官方规范调用开放商查接口示例
+
+对于需要批量将合规核验集成到内部 CRM 的研发团队，SEC EDGAR 与 ICANN RDAP 提供了极其友好的开放 JSON 接口，但务必遵守官方请求头规范：
+
+```bash
+# 1. 使用 ICANN RDAP 核验海外合作方域名的注册日期与当前状态
+curl -s https://rdap.verisign.com/com/v1/domain/shopify.com | grep -E '"eventAction"|"eventDate"|"status"' | head -n 12
+
+# 2. 按 SEC EDGAR 官方规范携带身份联系邮箱请求头查询企业提交记录（示例 CIK: 0000320193）
+curl -s -A "GlobalOpsResearch/1.0 (compliance@yourdomain.com)" \
+  https://data.sec.gov/submissions/CIK0000320193.json | head -c 500
+```
+
+<Callout type="compliance" title="合法查询边界与速率限制约束">
+各国商业登记门户与政府开放数据均严禁恶意高频采集或转售原始个人隐私信息（如董事家庭住址等非商业用途滥用）。SEC EDGAR 规定并发不得超过每秒 10 次且禁止使用伪造浏览器 UA；欧洲部分成员国出于 GDPR 隐私保护对公开披露的个人高管信息设置了访问屏蔽或登录核验门槛，请严格按照门户界面指引合规查询。
+</Callout>
+
+## 四、第三方商业数据平台选型补充说明
+
+政府登记库能解决「实体真假、财报与税号合规」问题，但若要评估竞争对手的私域流量来源、付费广告素材投向或海关提单明细，仍需结合专业商业情报库：
+
+* **海关贸易提单数据（如 ImportYeti、Panjiva）**：ImportYeti 基于美国海关公开的自动化舱单（AMS）提单数据进行免费可视化聚合，适合初步排查北美竞品的海外代工厂与到港货运量；但需注意部分货主会依法向美国海关申请商业机密隐藏（Manifest Confidentiality），因此查不到记录不代表没有出货。
+* **流量估算工具（Similarweb / Semrush）**：此类工具的流量数据基于点击流面板（Clickstream）与搜索词算法推算，适合横向比较同赛道竞品的相对体量与渠道占比趋势，切勿将其估算数值直接当作精确财务审计依据。
+
+<ParameterTable title="海外商业数据查询门户访问与合规参数" rows={[
+  { name: "SEC EDGAR 速率上限", value: "≤ 10 次/秒", unit: "Requests/sec", note: "必须提供格式化的应用名与有效联系邮箱作为 User-Agent" },
+  { name: "VIES 税号核验回执", value: "Consultation Number", unit: "唯一序列号", note: "提供卖家与买家双税号验证时系统返回唯一存证编号用于免税申报" },
+  { name: "RDAP 替代协议", value: "Port 443 HTTPS JSON", unit: "RFC 7480", note: "结构化返回域名事件时间戳与状态锁（clientTransferProhibited 等）" },
+  { name: "商业数据交叉验证", value: "≥ 2 个独立一手源", unit: "尽调原则", note: "域名时间 + 工商税号交叉一致方可进入大额授信审批环节" }
+]} />
+
+<FaqBlock items={[
+  {
+    question: "为什么查询美国非上市有限责任公司（LLC）在 SEC EDGAR 上搜不到记录？",
+    answer: "SEC EDGAR 主要收录在美国公开募股（IPO）的上市公司、基金及特定规模以上的发行人提交的联邦监管文件（如 Form 10-K、S-1）。美国的普通非上市 LLC 或 Inc. 是在各州州务卿办公室（Secretary of State，如特拉华州、怀俄明州或加州企业检索门户）注册管理的，需前往对应注册州的官方检索页核验。"
+  },
+  {
+    question: "向欧盟 B2B 客户开具跨境商业发票前，为什么一定要在 EC VIES 留存校验记录？",
+    answer: "在欧盟跨境 B2B 贸易及适用 VAT 逆向征税（Reverse Charge）机制时，卖家有法定义务证明买家持有一枚在交易发生时点合法有效的欧盟增值税号。通过官方 VIES 门户输入卖家与买家税号，系统会生成一个带时间戳的 Consultation Number 回执号，这是应对后续税务审计的核心凭证。"
+  },
+  {
+    question: "查询海外商业数据时，如果官方 API 返回 403 Forbidden 是什么原因？",
+    answer: "以美国 SEC EDGAR 为例，其服务器严厉拦截缺失或使用默认爬虫库标识（如 `python-requests` 或 `curl` 默认头）的请求。开发者必须在 HTTP 请求头中按官方规范设置格式为 `Sample Company Name AdminContact@<sample company domain>.com` 的合法 User-Agent，并将并发严格控制在每秒 10 次以内。"
+  }
+]} />
+
+<SourceList sources={[
+  {
+    title: "U.S. Securities and Exchange Commission：美国证监会官方企业信息披露与财报检索系统",
+    url: "https://www.sec.gov/edgar/searchedgar/companysearch",
+    publisher: "U.S. Securities and Exchange Commission",
+    verifiedAt: "2026-12-12",
+    summary: "美国证监会官方企业信息披露与财报检索系统，提供免费公开的公司申报历史与 API 访问准则。"
+  },
+  {
+    title: "UK Government：英国政府官方企业注册处检索服务",
+    url: "https://www.gov.uk/get-information-about-a-company",
+    publisher: "UK Government",
+    verifiedAt: "2026-12-12",
+    summary: "英国政府官方企业注册处检索服务，免费查验英国公司存续状态、董事、实际控制人与年度账目。"
+  },
+  {
+    title: "European Commission：欧盟委员会官方增值税号实时交换验证系统",
+    url: "https://ec.europa.eu/taxation_customs/vies/",
+    publisher: "European Commission",
+    verifiedAt: "2026-12-12",
+    summary: "欧盟委员会官方增值税号实时交换验证系统，用于核查欧盟 B2B 交易方税号的有效性。"
+  }
+]} />

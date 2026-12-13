@@ -1,0 +1,311 @@
+---
+id: art-111
+backlogNumber: 111
+title: 海外独立站 HTTPS 证书报 ERR_CERT_COMMON_NAME_INVALID 怎么解决？
+slug: overseas-website-https-tls-deployment
+category: developer
+topic: independent-site-optimization
+template: tutorial
+primaryKeyword: 海外网站HTTPS证书报错怎么解决
+secondaryKeywords:
+  - 海外网站HTTPS证书部署流程
+  - ACME自动化续期
+  - Let's Encrypt HTTP-01与DNS-01
+  - Cloudflare Full Strict模式
+  - Nginx TLS 1.3配置
+searchIntent: how-to
+description: >-
+  详述海外独立站与 API 服务 HTTPS/TLS 证书从 ACME 自动化签发（HTTP-01 / DNS-01）、Nginx TLS 1.3
+  最佳实践配置、OCSP Stapling 加速到配合 Cloudflare Full (Strict) 模式防止重定向死循环的完整流程。
+directAnswer: >-
+  部署海外网站 HTTPS 证书应遵循端到端加密与全自动续期原则。使用 Let's Encrypt ACME 客户端（Certbot 或
+  acme.sh）按场景选择 HTTP-01（单域快速验证）或 DNS-01（泛域名与 CDN 后方源站验证）自动签发与 90 天周期自动续期；Nginx
+  端需配置完整证书链 fullchain.pem、开启 TLS 1.2/1.3 与 HTTP/2；若站点前置 Cloudflare 等
+  CDN，必须将加密模式设为 Full (Strict)，严禁使用 Flexible 模式导致重定向死循环或回源明文风险。
+prerequisites:
+  - 已拥有合法注册的域名且 A/AAAA 记录已正确解析至目标海外服务器或 CDN
+  - 拥有服务器 root/sudo 权限及 Nginx/Caddy 等 Web 反向代理控制权
+  - 宿主机防火墙已放行入向 TCP 80（用于 HTTP-01 验证及跳转）与 TCP 443 端口
+parameters:
+  - name: ACME 免费证书有效期
+    value: '90'
+    unit: 天
+    note: Let's Encrypt 标准周期，建议配置定时任务在第 60 天自动触发续期
+  - name: HTTP-01 验证端口要求
+    value: '80'
+    unit: TCP
+    note: ACME 协议强制要求通过明文 80 端口请求 /.well-known/acme-challenge/
+  - name: 推荐 TLS 协议版本
+    value: TLSv1.2 TLSv1.3
+    unit: Nginx ssl_protocols
+    note: 禁用 TLS 1.0/1.1 弱协议以符合现代浏览器与 PCI 支付安全基线
+  - name: CDN 协同加密模式
+    value: Full (Strict)
+    unit: Cloudflare SSL Mode
+    note: 要求边缘节点与源站之间同样校验证书有效性，杜绝回源降级风险
+faq:
+  - question: 接入 Cloudflare 后开启了 SSL，源站服务器上还需要安装证书吗？
+    answer: >-
+      必须安装。如果源站不装证书并把 Cloudflare 设为 Flexible 模式，访客到 Cloudflare 之间是 HTTPS，但
+      Cloudflare 回源到你的服务器走的是明文 HTTP 80 端口，不仅存在回源数据暴露风险，还经常因为源站程序强制跳转 HTTPS 而陷入
+      ERR_TOO_MANY_REDIRECTS 无限重定向循环。正确架构是源站配置有效证书（Let's Encrypt 或 Cloudflare
+      Origin CA 15 年源站证书）并开启 Full (Strict)。
+  - question: Certbot 申请证书时选择 HTTP-01 还是 DNS-01 验证方式更好？
+    answer: >-
+      对于只服务单一域名或少量固定子域的公开 Web 服务器，HTTP-01 最为简单直接；如果你需要签发 *.example.com
+      泛域名证书，或者源站隐藏在严格防火墙与 CDN 代理后面无法让外部直接访问 80 端口的原始验证路径，则必须使用 DNS-01（通过 DNS 服务商
+      API Token 自动写入 _acme-challenge TXT 记录）。
+  - question: 为什么浏览器访问显示安全锁正常，但 curl 或 Python/Go 接口调用提示证书链不完整？
+    answer: >-
+      现代桌面浏览器会自动缓存或通过 AIA 字段异步下载缺失的中间证书（Intermediate CA），因此能掩盖配置错误；但命令行工具与后端
+      HTTP 客户端不会代为补全。配置 Nginx 的 ssl_certificate 指令时，切忌只填写单张叶子证书
+      cert.pem，而必须填写包含叶子证书与中间证书拼接后的 fullchain.pem。
+sources:
+  - title: Let's Encrypt 证书官方文档：官方 ACME 验证方式规范
+    url: 'https://letsencrypt.org/docs/challenge-types/'
+    publisher: Let's Encrypt
+    verifiedAt: '2026-12-12'
+    summary: 官方 ACME 验证方式规范，对比 HTTP-01 与 DNS-01 的端口要求、泛域名支持与限制条件。
+  - title: Cloudflare 官方文档：Off、Flexible、Full 与 Full (Strict) 四种回源加密模式的安全性与配置要求
+    url: 'https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/'
+    publisher: Cloudflare Docs
+    verifiedAt: '2026-12-12'
+    summary: 详述 Off、Flexible、Full 与 Full (Strict) 四种回源加密模式的安全性与配置要求。
+  - title: Mozilla Security：业界权威的 Nginx/Apache TLS 密码套件、OCSP Stapling 与 HSTS 现代配置基准
+    url: 'https://ssl-config.mozilla.org/'
+    publisher: Mozilla Security
+    verifiedAt: '2026-12-12'
+    summary: 业界权威的 Nginx/Apache TLS 密码套件、OCSP Stapling 与 HSTS 现代配置基准。
+relatedSlugs:
+  - dns-record-types-independent-site-setup
+  - cloudflare-cdn-cache-rules-guide
+  - high-ttfb-diagnosis-optimization
+  - developer-overseas-vps-selection
+publishedAt: '2026-12-12'
+dateModified: '2026-12-12'
+verifiedAt: '2026-12-12'
+evidenceSummary: >-
+  依据 Let's Encrypt ACME 挑战规范、Cloudflare SSL/TLS Full (Strict) 文档及 Mozilla 现代 TLS
+  基线编写。
+reviewStatus: published
+contentHash: f2f4fca87b708b6b
+author: GlobalOps 研发工程组
+diagramType: auth
+commercialDisclosure: false
+featured: false
+---
+
+<DirectAnswer
+  title="核心部署结论"
+  summary="部署海外网站 HTTPS 证书应遵循端到端加密与全自动续期原则。使用 Let's Encrypt ACME 客户端（Certbot 或 acme.sh）按场景选择 HTTP-01（单域快速验证）或 DNS-01（泛域名与 CDN 后方源站验证）自动签发与 90 天周期自动续期；Nginx 端需配置完整证书链 fullchain.pem、开启 TLS 1.2/1.3 与 HTTP/2；若站点前置 Cloudflare 等 CDN，必须将加密模式设为 Full (Strict)，严禁使用 Flexible 模式导致重定向死循环或回源明文风险。"
+/>
+
+<Prerequisites
+  title="部署前置条件"
+  items={[
+    "已拥有合法注册的域名且 A/AAAA 记录已正确解析至目标海外服务器或 CDN",
+    "拥有服务器 root/sudo 权限及 Nginx/Caddy 等 Web 反向代理控制权",
+    "宿主机防火墙已放行入向 TCP 80（用于 HTTP-01 验证及跳转）与 TCP 443 端口"
+  ]}
+/>
+
+## 一、ACME 协议自动化验证机制与选型
+
+现代海外独立站与 API 服务不再手工购买并每年替换一次证书，而是普遍采用基于 RFC 8555 ACME 协议的自动化签发体系（如 Let's Encrypt 或 ZeroSSL）。在动手部署前，需根据自身网络拓扑选择正确的域名控制权挑战（Challenge）方式：
+
+| 挑战方式 | 验证原理与路径 | 泛域名支持（`*.domain`） | 前置条件 | 典型适用场景 |
+| :--- | :--- | :--- | :--- | :--- |
+| **HTTP-01** | 访客通过 `http://<domain>/.well-known/acme-challenge/<token>` 获取校验文件 | 不支持 | 必须公网开放 TCP 80 端口并直达验证目录 | 普通公网 Nginx 服务器、单域名或固定多子域站点 |
+| **DNS-01** | 通过 API 自动在域名下创建 `_acme-challenge.<domain>` 的 TXT 记录 | **支持** | 具备 DNS 服务商（如 Cloudflare）最小权限 API Token | 泛域名证书、内网服务、开启了严密 WAF/代理的源站 |
+
+<TechDiagram
+  type="auth"
+  title="ACME 自动签发验证与 CDN 端到端 Full (Strict) TLS 架构"
+  caption="源站通过 HTTP-01 或 DNS-01 获取受信任证书并配置完整证书链，Cloudflare 边缘回源校验源站证书后完成全链路加密。"
+/>
+
+## 二、使用 Certbot 完成证书申请与自动续期
+
+以主流 Linux（Ubuntu / Debian）+ Nginx 环境为例，官方推荐使用 `snap` 或独立隔离环境安装最新 Certbot，避免旧版系统源包过时报错。
+
+### 场景 A：常规单/多域名使用 HTTP-01 签发
+
+确保 Nginx 已配置好基础 80 端口 server 块及 `server_name`，随后执行签发：
+
+```bash
+# 使用 webroot 插件无需停机重启 Nginx，直接写入验证目录完成签发
+sudo certbot certonly --webroot \
+  -w /var/www/html \
+  -d shop.example-ops.org -d www.shop.example-ops.org \
+  --agree-tos -m ops@example-ops.org --non-interactive
+```
+
+### 场景 B：泛域名或在 Cloudflare 代理后方使用 DNS-01 签发
+
+如果域名已经开启了 Cloudflare 橙色云朵代理，或需要一次性覆盖 `*.example-ops.org`，应使用 DNS 插件（需先在 Cloudflare 后台创建一个仅具备当前域名 `Zone:DNS:Edit` 权限的 API Token）：
+
+```bash
+# 创建受限凭证文件并严格设置 600 权限
+sudo mkdir -p /etc/letsencrypt/secrets
+cat <<'EOF' | sudo tee /etc/letsencrypt/secrets/cloudflare.ini
+dns_cloudflare_api_token = YOUR_SCOPED_CLOUDFLARE_API_TOKEN
+EOF
+sudo chmod 600 /etc/letsencrypt/secrets/cloudflare.ini
+
+# 签发主域与泛域名证书
+sudo certbot certonly \
+  --dns-cloudflare \
+  --dns-cloudflare-credentials /etc/letsencrypt/secrets/cloudflare.ini \
+  -d example-ops.org -d "*.example-ops.org"
+```
+
+### 验证 90 天自动化续期演练
+
+Let's Encrypt 证书有效期为 90 天，Certbot 默认会注册 systemd timer 每日检测到期时间并在剩余不足 30 天时静默续期。务必执行一次模拟续期（`--dry-run`），确保续期后能正确触发 Nginx 平滑重载：
+
+```bash
+sudo certbot renew --dry-run --deploy-hook "systemctl reload nginx"
+```
+
+## 三、Nginx 生产级 TLS 1.3 安全与性能优化配置
+
+拿到的证书默认存放在 `/etc/letsencrypt/live/<domain>/` 目录下。配置 Nginx 时务必区分两个文件：`fullchain.pem`（包含站点叶子证书 + 中间 CA 证书）与 `privkey.pem`（私钥）。
+
+下面是一份符合 Mozilla Modern/Intermediate 安全基线的 Nginx server 配置模板：
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name shop.example-ops.org www.shop.example-ops.org;
+
+    # 保留 ACME HTTP-01 验证路径畅通，其余全部 301 永久重定向至 HTTPS
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name shop.example-ops.org www.shop.example-ops.org;
+
+    # 必须填写 fullchain.pem，切忌只填 cert.pem 导致非浏览器客户端报证书链不全
+    ssl_certificate     /etc/letsencrypt/live/shop.example-ops.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/shop.example-ops.org/privkey.pem;
+
+    # 仅启用安全的现代 TLS 协议与会话复用加速
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+    ssl_prefer_server_ciphers off;
+
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:MozSSL:10m;
+    ssl_session_tickets off;
+
+    # 安全响应头（确认全站及所有子域均已 HTTPS 就绪后再开启 HSTS）
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+## 四、配合 CDN（Cloudflare）的常见故障排查与监测
+
+当海外网站启用了 Cloudflare 代理且开启源站 HTTPS 后，**必须进入 Cloudflare 控制台 -> `SSL/TLS` -> `Overview`，将加密模式从默认的 `Flexible` 切换为 `Full (strict)`**。
+
+### 1. 解决 `ERR_TOO_MANY_REDIRECTS` 重定向死循环
+
+当模式处于 `Flexible` 时，Cloudflare 向源站发起的是明文 `HTTP:80` 请求；此时源站 Nginx 看到来访是 HTTP 80，触发 `return 301 https://...` 返回给 Cloudflare 再转发给用户浏览器；浏览器再次请求 HTTPS 到达 Cloudflare 后又被转成 HTTP 80 回源，从而陷入死循环。切换至 `Full (strict)` 后，Cloudflare 以 HTTPS 443 回源并校验证书，死循环立即消除。
+
+对于完全托管在 Cloudflare 后方、不对外直接暴露源站 IP 的纯独立站服务器，还可以直接采用 Cloudflare 官方签发的 **Origin CA 证书**（支持 15 年超长有效期）。这种证书无需每隔 90 天依赖公网 ACME 续期，且完美通过 `Full (strict)` 校验，但注意它仅受 Cloudflare 边缘节点信任，若将来有直连源站测试需求，仍应优先选择 Let's Encrypt 通用受信任证书。
+
+### 2. OCSP Stapling 与 HSTS 部署的安全边界
+
+在性能与安全进阶调优中，Nginx 端建议了解两项关键特性：
+- **OCSP Stapling（证书状态装订）**：传统模式下浏览器收到服务器证书后，还需另行向 CA 机构服务器查询证书是否已被吊销，在跨洋弱网下可能额外增加数百毫秒延迟。开启 `ssl_stapling on;` 后，由源站 Nginx 定期向 CA 提前拿好带签名的状态回执并在 TLS 握手时直接“装订”下发，既保护访客隐私又加速握手（注意 Let's Encrypt 自 2025 年起逐步停用传统 OCSP 并以极短有效期及 CRL 取代，配置时应以当前 Nginx 与 CA 实际支持为准）。
+- **HSTS 强安全头渐进开启**：部署 `Strict-Transport-Security` 响应头后，浏览器在未来一年内会强制把该域名所有 HTTP 请求自动改写为 HTTPS，彻底防降级劫持。但**上线初期切忌直接加上 `preload` 或极长 `max-age`**，必须先设 `max-age=300` 验证全站所有二级子域名、静态资源 CDN 与邮件追踪链接均已完备支持 HTTPS 后，再逐步延长至 `31536000`。
+
+### 3. 证书链与过期时间命令行监控
+
+运维团队应在外部监控脚本中定期检查各核心域名的完整证书链与剩余天数，防止因 DNS 变动或防火墙变更导致 90 天续期悄然失败：
+
+```bash
+# 检查证书链深度、过期时间及实际协商协议是否为 TLSv1.3
+openssl s_client -connect shop.example-ops.org:443 -servername shop.example-ops.org -brief </dev/null
+
+# 检查本地或直连源站 IP 是否返回了完整证书链（观察 Verify return code: 0 (ok)）
+openssl s_client -connect <ORIGIN_IP>:443 -servername shop.example-ops.org </dev/null 2>/dev/null | grep -E "s:|i:|Verify return code"
+
+# 提取并打印线上站点证书的精确失效日期
+echo | openssl s_client -servername shop.example-ops.org -connect shop.example-ops.org:443 2>/dev/null | openssl x509 -noout -dates
+```
+
+通过将上述到期检查脚本写入定期巡检任务（设置提前 14 天告警阈值），即可为海外独立站构建“自动签发续期 + 边缘严格校验 + 独立到期哨兵”的三重 HTTPS 稳定性防线。
+
+<ParameterTable
+  title="海外网站 HTTPS/TLS 部署核心工程参数"
+  rows={[
+    { name: "ACME 免费证书有效期", value: "90", unit: "天", note: "Let's Encrypt 标准周期，建议配置定时任务在第 60 天自动触发续期" },
+    { name: "HTTP-01 验证端口要求", value: "80", unit: "TCP", note: "ACME 协议强制要求通过明文 80 端口请求 /.well-known/acme-challenge/" },
+    { name: "推荐 TLS 协议版本", value: "TLSv1.2 TLSv1.3", unit: "Nginx ssl_protocols", note: "禁用 TLS 1.0/1.1 弱协议以符合现代浏览器与 PCI 支付安全基线" },
+    { name: "CDN 协同加密模式", value: "Full (Strict)", unit: "Cloudflare SSL Mode", note: "要求边缘节点与源站之间同样校验证书有效性，杜绝回源降级风险" }
+  ]}
+/>
+
+<FaqBlock
+  title="常见问题与排查解答（FAQ）"
+  items={[
+    {
+      question: "接入 Cloudflare 后开启了 SSL，源站服务器上还需要安装证书吗？",
+      answer: "必须安装。如果源站不装证书并把 Cloudflare 设为 Flexible 模式，访客到 Cloudflare 之间是 HTTPS，但 Cloudflare 回源到你的服务器走的是明文 HTTP 80 端口，不仅存在回源数据暴露风险，还经常因为源站程序强制跳转 HTTPS 而陷入 ERR_TOO_MANY_REDIRECTS 无限重定向循环。正确架构是源站配置有效证书（Let's Encrypt 或 Cloudflare Origin CA 15 年源站证书）并开启 Full (Strict)。"
+    },
+    {
+      question: "Certbot 申请证书时选择 HTTP-01 还是 DNS-01 验证方式更好？",
+      answer: "对于只服务单一域名或少量固定子域的公开 Web 服务器，HTTP-01 最为简单直接；如果你需要签发 *.example.com 泛域名证书，或者源站隐藏在严格防火墙与 CDN 代理后面无法让外部直接访问 80 端口的原始验证路径，则必须使用 DNS-01（通过 DNS 服务商 API Token 自动写入 _acme-challenge TXT 记录）。"
+    },
+    {
+      question: "为什么浏览器访问显示安全锁正常，但 curl 或 Python/Go 接口调用提示证书链不完整？",
+      answer: "现代桌面浏览器会自动缓存或通过 AIA 字段异步下载缺失的中间证书（Intermediate CA），因此能掩盖配置错误；但命令行工具与后端 HTTP 客户端不会代为补全。配置 Nginx 的 ssl_certificate 指令时，切忌只填写单张叶子证书 cert.pem，而必须填写包含叶子证书与中间证书拼接后的 fullchain.pem。"
+    }
+  ]}
+/>
+
+<SourceList
+  title="官方参考来源与核验记录"
+  sources={[
+    {
+      title: "Let's Encrypt 证书官方文档：官方 ACME 验证方式规范",
+      url: "https://letsencrypt.org/docs/challenge-types/",
+      publisher: "Let's Encrypt",
+      verifiedAt: "2026-12-12",
+      summary: "官方 ACME 验证方式规范，对比 HTTP-01 与 DNS-01 的端口要求、泛域名支持与限制条件。"
+    },
+    {
+      title: "Cloudflare 官方文档：Off、Flexible、Full 与 Full (Strict) 四种回源加密模式的安全性与配置要求",
+      url: "https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/",
+      publisher: "Cloudflare Docs",
+      verifiedAt: "2026-12-12",
+      summary: "详述 Off、Flexible、Full 与 Full (Strict) 四种回源加密模式的安全性与配置要求。"
+    },
+    {
+      title: "Mozilla Security：业界权威的 Nginx/Apache TLS 密码套件、OCSP Stapling 与 HSTS 现代配置基准",
+      url: "https://ssl-config.mozilla.org/",
+      publisher: "Mozilla Security",
+      verifiedAt: "2026-12-12",
+      summary: "业界权威的 Nginx/Apache TLS 密码套件、OCSP Stapling 与 HSTS 现代配置基准。"
+    }
+  ]}
+/>

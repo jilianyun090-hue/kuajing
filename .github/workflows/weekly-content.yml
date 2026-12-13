@@ -1,0 +1,56 @@
+name: Weekly content review
+on:
+  schedule:
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: weekly-content
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Create pre-weekly snapshot
+        run: npm run content:rollback -- --snapshot --label pre-weekly
+      - name: Run weekly content review & candidate generation
+        run: npm run content:weekly
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://kuajing.blog' }}
+          MAX_WEEKLY_COST: ${{ vars.MAX_WEEKLY_COST }}
+          AI_INPUT_COST_PER_1M: ${{ vars.AI_INPUT_COST_PER_1M }}
+          AI_OUTPUT_COST_PER_1M: ${{ vars.AI_OUTPUT_COST_PER_1M }}
+          GSC_OR_BING_DATA_PATH: ${{ vars.GSC_OR_BING_DATA_PATH }}
+      - run: npm run content:validate
+      - run: npm run content:links
+      - run: npm run build
+      - name: Create review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then exit 0; fi
+          branch="content/weekly-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          git config user.name 'globalops-content-bot'
+          git config user.email 'globalops-content-bot@users.noreply.github.com'
+          for target in content data/backlog-state.json reports/weekly reports/validate-report.json reports/links-report.json; do
+            if [ -e "$target" ]; then
+              git add "$target"
+            fi
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Weekly content review'
+          git push origin "$branch"
+          gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --title 'Weekly content review' --body 'Review sources, factual accuracy, dedupe limitations, and content changes before merging. Only published articles will be submitted to search engines after deployment.'

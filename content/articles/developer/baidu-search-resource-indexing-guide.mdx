@@ -1,0 +1,240 @@
+---
+id: "art-119"
+backlogNumber: 119
+title: "百度搜索资源平台网站收录操作指南"
+slug: "baidu-search-resource-indexing-guide"
+category: "developer"
+topic: "independent-site-optimization"
+template: "tutorial"
+primaryKeyword: "百度搜索资源平台网站收录操作"
+secondaryKeywords:
+  - "百度普通收录API推送"
+  - "HTTPS认证与域名属性"
+  - "Baiduspider抓取诊断"
+  - "海外节点百度爬虫连通性"
+searchIntent: "how-to"
+description: "面向中文技术博客与出海品牌中文站的百度搜索资源平台（ziyuan.baidu.com）实操指南，涵盖站点验证、HTTPS 认证、API 主动推送脚本、Sitemap 提交、死链清理及 CDN 防误拦 Baiduspider 排查方法。"
+directAnswer: "百度搜索资源平台实现高效收录的核心在于“站点验证规范 + API 主动推送 + 爬虫畅通可达”。站长需在 ziyuan.baidu.com 完成域名验证与 HTTPS 认证，随后在每次文章发布后立即通过 data.zz.baidu.com/urls 接口推送当日新链接并保留 sitemap.xml 作为全量兜底；若网站托管在海外云服务器或接入了 CDN WAF，务必通过抓取诊断工具确认 Baiduspider 未被人机验证挑战（JS Challenge）或地理防火墙拦截，并保证首屏 HTML 直出正文与规范死链清理。"
+prerequisites:
+  - "已注册百度账号并完成百度搜索资源平台实名认证，拥有待管理网站的域名所有权"
+  - "网站全站已稳定部署 HTTPS 证书且对国内境内访问网络基本可达"
+  - "页面采用 SSG/SSR 首屏直出 HTML（Baiduspider 对复杂客户端 JS 渲染支持有限）"
+parameters:
+  - name: "普通收录 API 推送接口"
+    value: "http://data.zz.baidu.com/urls"
+    unit: "HTTP POST"
+    note: "需携带 site 与专属 token 参数，请求体按行传入待推送 URL"
+  - name: "HTTPS 认证校验标准"
+    value: "全站 HTTPS + 301 跳转"
+    unit: "Site HTTPS Audit"
+    note: "确认 HTTP 自动 301 至 HTTPS，防止百度同时收录 HTTP 与 HTTPS 双版本"
+  - name: "Baiduspider 官方 UA"
+    value: "Baiduspider/2.0"
+    unit: "User-Agent"
+    note: "核实真实百度蜘蛛需执行反向 DNS 验证（*.baidu.com），防范伪造 UA 爬虫"
+  - name: "单次文件推送上限"
+    value: "每行一条 URL（遵循配额）"
+    unit: "Plain Text"
+    note: "接口返回 remain 字段代表当日剩余可用推送配额，切忌重复刷推旧链接"
+faq:
+  - question: "网站部署在海外云服务器且前置了 Cloudflare CDN，百度为什么一直抓取失败或超时？"
+    answer: "常见有两重拦截：第一，部分安全规则或开启了 Under Attack / Bot Fight Mode 的 CDN 会对来自中国大陆 IP 段访问的 Baiduspider 弹出 JS 质询或验证码（403/503），爬虫无法通过质询直接放弃抓取；第二，部分海外廉价线路对中国大陆方向丢包率过高。排查时应在百度后台使用“抓取诊断”查看真实返回状态码，对经反向 DNS 验证确认的真实百度蜘蛛放行规则，必要时保证源站与边缘节点国内连通性稳定。"
+  - question: "普通收录里的 API 提交、Sitemap 提交和手动提交有什么优先级区别？"
+    answer: "三者时效性依次递减：API 提交（主动推送）时效最快，能在发布瞬间通知百度发现新 URL，最适合每日/每周有新内容产出的技术博客；Sitemap 提交适合作为存量与全站链接补全的周期性兜底；手动提交额度较少，仅用于新站测试或极少数重要漏录页的补充提交。三者可并存，不产生冲突。"
+  - question: "文章被百度收录后 URL 改版或下线删除，如何避免大量死链拖累整站评价？"
+    answer: "绝不要让无效旧链接返回软 404（状态码 200 但页面提示文章不存在）。正确的做法是：若 URL 结构迁移，源站或 CDN 配置 301 永久重定向至新地址并在平台提交“网站改版”规则；若内容彻底下线，必须严格返回 HTTP 404 或 410 状态码，并将失效链接汇总成纯文本文件提交至后台“死链提交”入口。"
+sources:
+  - title: "百度搜索资源平台 - 学院与官方收录规范"
+    url: "https://ziyuan.baidu.com/college/courseinfo"
+    publisher: "百度搜索资源平台"
+    verifiedAt: "2026-12-12"
+    summary: "百度官方面向开发者与站长的站点接入、普通收录、HTTPS 认证与移动适配课程规范。"
+  - title: "百度搜索资源平台官方入口"
+    url: "https://ziyuan.baidu.com/"
+    publisher: "百度搜索资源平台"
+    verifiedAt: "2026-12-12"
+    summary: "提供站点验证、普通收录 API 提交、抓取诊断、死链提交与 HTTPS 认证工具。"
+  - title: "Google 搜索中心：跨搜索引擎通用的标准化结构化数据与 Canonical 规范网址基础标准"
+    url: "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+    publisher: "Google Search Central"
+    verifiedAt: "2026-12-12"
+    summary: "跨搜索引擎通用的标准化结构化数据与 Canonical 规范网址基础标准。"
+relatedSlugs:
+  - "bing-webmaster-tools-management-guide"
+  - "tech-blog-seo-geo-architecture-guide"
+  - "ssg-vs-ssr-seo-differences"
+  - "cloudflare-cdn-cache-rules-guide"
+publishedAt: "2026-12-12"
+dateModified: "2026-12-12"
+verifiedAt: "2026-12-12"
+evidenceSummary: "依据百度搜索资源平台官方文档、普通收录 API 接口格式及 Baiduspider 抓取诊断规范编写。"
+reviewStatus: "published"
+contentHash: "e181050ce5e15a8c"
+author: "GlobalOps 研发工程组"
+diagramType: "workflow"
+commercialDisclosure: false
+featured: false
+---
+
+<DirectAnswer
+  title="核心操作结论"
+  summary="百度搜索资源平台实现高效收录的核心在于“站点验证规范 + API 主动推送 + 爬虫畅通可达”。站长需在 ziyuan.baidu.com 完成域名验证与 HTTPS 认证，随后在每次文章发布后立即通过 data.zz.baidu.com/urls 接口推送当日新链接并保留 sitemap.xml 作为全量兜底；若网站托管在海外云服务器或接入了 CDN WAF，务必通过抓取诊断工具确认 Baiduspider 未被人机验证挑战（JS Challenge）或地理防火墙拦截，并保证首屏 HTML 直出正文与规范死链清理。"
+/>
+
+<Prerequisites
+  title="接入与收录前置条件"
+  items={[
+    "已注册百度账号并完成百度搜索资源平台实名认证，拥有待管理网站的域名所有权",
+    "网站全站已稳定部署 HTTPS 证书且对国内境内访问网络基本可达",
+    "页面采用 SSG/SSR 首屏直出 HTML（Baiduspider 对复杂客户端 JS 渲染支持有限）"
+  ]}
+/>
+
+## 一、站点添加、所有权验证与 HTTPS 认证
+
+针对服务国内技术从业者与出海企业的中文技术站，正确接入百度搜索资源平台（`ziyuan.baidu.com`）是打通中文搜索自然流量的基础工程步骤。
+
+### 1. 站点属性选择与三种验证方式
+
+登录后台进入 `用户中心` -> `站点管理` -> `添加网站`：
+- **协议头务必选择 `https://`**：切勿再添加 `http://` 版本站点，确保全站统一规范入口。
+- **验证方式优先选 HTML 标签或 CNAME 解析**：
+  1. **文件验证**：下载平台提供的 `baidu_verify_codeva-xxxx.html` 放置到站点根目录（Next.js 放入 `public/` 目录）。
+  2. **HTML 标签验证**：将 `<meta name="baidu-site-verification" content="codeva-xxxx" />` 注入站点根布局 `<head>`（务必确保 SSR/SSG 首屏直出可见）。
+  3. **CNAME 解析验证（推荐）**：在 DNS 托管商添加指定的 CNAME 记录，无需变动前端代码且长期有效。
+
+### 2. 完成“HTTPS 认证”与“站点属性”设置
+
+站点验证通过后，立即进入 `搜索服务` -> `站点属性` 与 `HTTPS 认证`：
+- 确认 HTTP 访问全部严格返回 `301` 跳转至 HTTPS，且证书链完整有效；
+- 点击触发 **HTTPS 认证检验**，让百度索引库正式把站点展示样式切换为安全 HTTPS 版本，避免 HTTP 与 HTTPS 链接互抢权重；
+- 在站点属性中补充配置清晰的站点中文名称、Logo 及主体领域，提升搜索结果页的品牌辨识度。
+
+<TechDiagram
+  type="workflow"
+  title="百度搜索资源平台 API 主动推送与爬虫抓取消歧工作流"
+  caption="发布流水线增量推送新 URL 至 data.zz.baidu.com，配合 Sitemap 兜底与抓取诊断排查 CDN WAF 误拦，形成稳定收录闭环。"
+/>
+
+## 二、普通收录三种方式配置与 API 自动推送脚本
+
+进入后台 `数据引入` -> `普通收录`，平台提供三种链接提交通道，其工程分工各有侧重：
+
+| 提交方式 | 时效优先级 | 配额管理策略 | 推荐工程定位 |
+| :--- | :--- | :--- | :--- |
+| **API 提交（主动推送）** | **最高（推荐首选）** | 每日固定配额（严禁重复刷旧链接） | **CI/CD 发布增量新文章时自动调用** |
+| **Sitemap 提交** | 中（周期性定时抓取） | 按文件更新周期全量读取 | **存量全站结构索引与历史页补漏** |
+| **手动提交** | 低（单次少批量） | 每日单次少量限额 | 仅用于新站初始测试或个别重要页补交 |
+
+### 在 CI/CD 或发布脚本中集成 API 主动推送
+
+在百度后台获取专属接口地址（格式为 `http://data.zz.baidu.com/urls?site=https://www.example-ops.org&token=YOUR_TOKEN`）。注意将 `token` 存入 GitHub Secrets 或服务端环境变量，**绝不可明文提交到代码仓库**：
+
+```bash
+#!/usr/bin/env bash
+# 仅提取本次发布新增或变更的 URL 写入 urls.txt（每行一条），避免浪费每日配额
+set -euo pipefail
+
+BAIDU_API="http://data.zz.baidu.com/urls?site=${SITE_URL}&token=${BAIDU_PUSH_TOKEN}"
+
+curl -sS -H 'Content-Type: text/plain' \
+  --data-binary @urls.txt \
+  "$BAIDU_API"
+```
+
+正常推送成功后接口会返回类似如下 JSON 响应：
+
+```json
+{
+  "remain": 98,
+  "success": 2
+}
+```
+
+如果返回 JSON 中出现 `not_same_site` 或 `not_valid` 列表，说明 `urls.txt` 中混入了非本域名的链接或格式有误（例如协议头少了 `https://` 或误推了 `www` 与裸域混写）。
+
+## 三、海外架构与 CDN 环境下的 Baiduspider 连通性排错
+
+许多面向全球的出海技术站将服务器托管在美西、新加坡或接入了 Cloudflare 等境外 CDN，在百度平台经常遭遇“提交后久久不收录”或“抓取异常”。这往往不是内容问题，而是**网络可达性与反爬误拦**问题。
+
+### 1. 必做：使用后台“抓取诊断”模拟真实爬虫视角
+
+进入 `数据引入` -> `抓取诊断`，输入代表性文章 URL，分别选择 `PC` 与 `移动 UA` 点击抓取。如果返回值不是预期的 `200 OK` 完整 HTML，请对照下表立即排查：
+
+| 抓取诊断异常现象 | 典型工程根因 | 精准修复措施 |
+| :--- | :--- | :--- |
+| 返回 `403 Forbidden` 或 `503` JS 质询页 | CDN 开启了极严 WAF、5 秒盾或 Bot Fight Mode 拦截 | 在 WAF 放行真实搜索引擎爬虫（需核验官方蜘蛛身份） |
+| 返回空 HTML 骨架（仅有 `<div id="root">`） | 前端采用纯客户端 CSR，Baiduspider 未加载异步正文 | 改造为 SSG 静态生成或服务端 SSR 首屏直出 HTML |
+| 报错 `连接超时` 或 `DNS 解析失败` | 海外源站对中国大陆方向存在严重丢包或防火墙误封 | 检查安全组/主机防火墙是否屏蔽了境内 IP 段，优化跨境回源链路 |
+| 诊断正常但“死链/404”激增 | 站点改版旧 URL 未配置 301 跳转 | 部署 Nginx 301 重定向并提交死链 txt 清理历史索引 |
+
+### 2. 服务端如何安全验证真实的 Baiduspider？
+
+切记不要仅凭请求头里的 `User-Agent: Baiduspider` 就无条件放行 WAF（恶意采集器极易伪造 UA）。严谨的工程师应当对声称来自百度的抓取 IP 执行**双向 DNS 反向验证（rDNS）**，只有反向解析为 `*.baidu.com` 或 `*.baidu.jp` 且正向解析回同一 IP 的请求才属于真实百度蜘蛛：
+
+```bash
+# 示例：核验访问日志中的某个抓取 IP（如 220.181.108.x）是否为正版 Baiduspider
+host 220.181.108.100
+# 若返回 *.crawl.baidu.com，再正向查询该主机名确认指向原 IP 一致即可放行
+```
+
+## 四、改版迁移、死链清理与长期维护规范
+
+随着技术博客不断迭代，文章 URL 路径调整或淘汰旧文章在所难免。长期放任大量 404 链接残留在搜索引擎索引中，会严重消耗抓取预算并拉低整站质量评分：
+1. **死链清理自动化**：在站点每次构建或定期日志巡检时，收集确实已下线且无替代页面的真实 `404`/`410` URL 生成 `/deadlinks.txt`，在百度平台 `死链提交` 中绑定该文件地址进行周期性通知清理；
+2. **避免冗余参数裂变**：确保文章内所有分享参数（如 `?utm_source=`）或筛选排序页在 `<head>` 中正确声明 `<link rel="canonical" href="..." />` 指向唯一规范网址，防止百度蜘蛛将同一篇文章抓取成几十个重复 URL。
+
+<ParameterTable
+  title="百度搜索资源平台接入与推送关键参数表"
+  rows={[
+    { name: "普通收录 API 推送接口", value: "http://data.zz.baidu.com/urls", unit: "HTTP POST", note: "需携带 site 与专属 token 参数，请求体按行传入待推送 URL" },
+    { name: "HTTPS 认证校验标准", value: "全站 HTTPS + 301 跳转", unit: "Site HTTPS Audit", note: "确认 HTTP 自动 301 至 HTTPS，防止百度同时收录 HTTP 与 HTTPS 双版本" },
+    { name: "Baiduspider 官方 UA", value: "Baiduspider/2.0", unit: "User-Agent", note: "核实真实百度蜘蛛需执行反向 DNS 验证（*.baidu.com），防范伪造 UA 爬虫" },
+    { name: "单次文件推送上限", value: "每行一条 URL（遵循配额）", unit: "Plain Text", note: "接口返回 remain 字段代表当日剩余可用推送配额，切忌重复刷推旧链接" }
+  ]}
+/>
+
+<FaqBlock
+  title="常见问题与排查解答（FAQ）"
+  items={[
+    {
+      question: "网站部署在海外云服务器且前置了 Cloudflare CDN，百度为什么一直抓取失败或超时？",
+      answer: "常见有两重拦截：第一，部分安全规则或开启了 Under Attack / Bot Fight Mode 的 CDN 会对来自中国大陆 IP 段访问的 Baiduspider 弹出 JS 质询或验证码（403/503），爬虫无法通过质询直接放弃抓取；第二，部分海外廉价线路对中国大陆方向丢包率过高。排查时应在百度后台使用“抓取诊断”查看真实返回状态码，对经反向 DNS 验证确认的真实百度蜘蛛放行规则，必要时保证源站与边缘节点国内连通性稳定。"
+    },
+    {
+      question: "普通收录里的 API 提交、Sitemap 提交和手动提交有什么优先级区别？",
+      answer: "三者时效性依次递减：API 提交（主动推送）时效最快，能在发布瞬间通知百度发现新 URL，最适合每日/每周有新内容产出的技术博客；Sitemap 提交适合作为存量与全站链接补全的周期性兜底；手动提交额度较少，仅用于新站测试或极少数重要漏录页的补充提交。三者可并存，不产生冲突。"
+    },
+    {
+      question: "文章被百度收录后 URL 改版或下线删除，如何避免大量死链拖累整站评价？",
+      answer: "绝不要让无效旧链接返回软 404（状态码 200 但页面提示文章不存在）。正确的做法是：若 URL 结构迁移，源站或 CDN 配置 301 永久重定向至新地址并在平台提交“网站改版”规则；若内容彻底下线，必须严格返回 HTTP 404 或 410 状态码，并将失效链接汇总成纯文本文件提交至后台“死链提交”入口。"
+    }
+  ]}
+/>
+
+<SourceList
+  title="官方参考来源与核验记录"
+  sources={[
+    {
+      title: "百度搜索资源平台 - 学院与官方收录规范",
+      url: "https://ziyuan.baidu.com/college/courseinfo",
+      publisher: "百度搜索资源平台",
+      verifiedAt: "2026-12-12",
+      summary: "百度官方面向开发者与站长的站点接入、普通收录、HTTPS 认证与移动适配课程规范。"
+    },
+    {
+      title: "百度搜索资源平台官方入口",
+      url: "https://ziyuan.baidu.com/",
+      publisher: "百度搜索资源平台",
+      verifiedAt: "2026-12-12",
+      summary: "提供站点验证、普通收录 API 提交、抓取诊断、死链提交与 HTTPS 认证工具。"
+    },
+    {
+      title: "Google 搜索中心：跨搜索引擎通用的标准化结构化数据与 Canonical 规范网址基础标准",
+      url: "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+      publisher: "Google Search Central",
+      verifiedAt: "2026-12-12",
+      summary: "跨搜索引擎通用的标准化结构化数据与 Canonical 规范网址基础标准。"
+    }
+  ]}
+/>

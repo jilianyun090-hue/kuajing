@@ -1,0 +1,157 @@
+---
+id: "art-132"
+backlogNumber: 132
+title: "Gmail邮箱收不到邮件的原因及解决方法"
+slug: "gmail-not-receiving-emails-fix"
+category: "accounts"
+topic: "google-account-verification"
+template: "diagnostic"
+primaryKeyword: "Gmail邮箱收不到邮件原因解决"
+secondaryKeywords:
+  - "Gmail存储满了收不到邮件"
+  - "Google Workspace MX记录排查"
+  - "Gmail邮件被过滤器跳过收件箱"
+  - "Gmail发件人SPF DKIM拒收"
+searchIntent: "diagnostic"
+description: "从个人 Gmail 与企业域名 Google Workspace 双维度深度排查收不到邮件的原因：涵盖 15GB 共享空间耗尽拒收、过滤器 Skip Inbox 误拦截、自动转发删除副本，以及 MX/SPF/DKIM DNS 诊断命令。"
+directAnswer: "Gmail 收不到邮件最常见的四大技术原因为：Google 账号 15GB 共享存储空间（含 Drive 与 Photos）已满导致新邮件被退信拒收；邮件被规则过滤器直接“跳过收件箱（Skip the Inbox）”或归入垃圾邮件/已删除邮件；开启了“转发并删除 Gmail 副本”；或 Google Workspace 企业邮箱域名的 MX 解析记录（smtp.google.com）缺失及发件人未配置 SPF/DKIM 遭到拒收。"
+prerequisites:
+  - "可登录 Gmail 网页端（mail.google.com）及 Google One 存储管理面板（one.google.com/storage）。"
+  - "如涉及自定义企业域名收信异常，需具备域名 DNS 控制面板访问权限及终端 `dig` / `nslookup` 工具。"
+  - "尽量向对方确认发信后是否收到系统退信通知（Bounce Message / NDR）及具体 SMTP 错误代码。"
+parameters:
+  - name: "存储满载熔断阈值"
+    value: "100%"
+    unit: "空间占用率"
+    note: "Gmail、Drive、Photos 任一项塞满总配额，收发邮件均会被即时冻结。"
+  - name: "垃圾/废纸篓留存"
+    value: "30"
+    unit: "天 (Days)"
+    note: "误入 Spam 或 Trash 的邮件会在 30 天后被系统永久物理清除。"
+  - name: "Workspace 标准 MX"
+    value: "smtp.google.com"
+    unit: "优先级 1"
+    note: "现代 Google Workspace 域名统一点指的单条高可用 MX 主机记录。"
+  - name: "退信排查核心代码"
+    value: "550 5.7.26 / 552 5.2.2"
+    unit: "SMTP Status"
+    note: "550 5.7.26 常代表发件方缺少 SPF/DKIM 认证；552 5.2.2 代表收件人邮箱空间已满。"
+faq:
+  - question: "为什么我清理了 Gmail 里的旧邮件，还是提示空间已满收不到新邮件？"
+    answer: "第一，删除邮件后它们只是进入了“已删除邮件（Trash）”，仍占配额，必须点击“立即清空已删除邮件”才会真实释放空间；第二，Google 的 15GB 空间由 Gmail、Google Drive（谷歌云盘）和 Google Photos（谷歌相册）共享，往往是云盘里的超大视频或手机自动备份的原始画质照片把空间占满了。"
+  - question: "我已经设置了公司域名的 Google Workspace 邮箱，怎么外部客户总说发不过来或退信？"
+    answer: "绝大部分情况是域名 DNS 中的 MX（邮件交换）记录没有正确指向 Google 服务器（`smtp.google.com`，优先级 `1`），或者同时残留了旧邮件服务商的 MX 记录导致部分邮件被路由去了旧服务器。可用 `dig MX yourdomain.com` 命令核对线上生效记录。"
+  - question: "我清理空间并腾出好几个 GB 后，之前在满载期间漏掉的邮件还会补发过来吗？"
+    answer: "取决于发件服务器策略。通常收件箱满载时 Gmail 会返回 SMTP `552-5.2.2 Over quota` 拒收状态（部分情况按临时延误退回重试）。在刚满载的最初数小时到一两天内清理空间，部分合规发件服务器会按重试队列重新投递；但若超出重发周期已产生永久退信通知，则只能请求对方重新发送一次。"
+sources:
+  - title: "Gmail 官方帮助：Gmail 官方收不到邮件标准排障流程"
+    url: "https://support.google.com/mail/answer/7015314"
+    publisher: "Gmail Help"
+    verifiedAt: "2026-12-12"
+    summary: "Gmail 官方收不到邮件标准排障流程，涵盖存储容量核查、垃圾箱与过滤器检查。"
+  - title: "Google Workspace 管理指南：企业自定义域名 MX 记录标准取值（smtp.google.com）及冲突旧记录清理规范"
+    url: "https://support.google.com/a/answer/174125"
+    publisher: "Google Workspace Admin Help"
+    verifiedAt: "2026-12-12"
+    summary: "企业自定义域名 MX 记录标准取值（smtp.google.com）及冲突旧记录清理规范。"
+relatedSlugs:
+  - "gmail-registration-basics-guide"
+  - "gmail-auto-forwarding-filters-guide"
+  - "google-drive-usage-guide"
+  - "google-workspace-enterprise-suite-guide"
+publishedAt: "2026-12-12"
+dateModified: "2026-12-12"
+verifiedAt: "2026-12-12"
+evidenceSummary: "依据 Gmail Help 7015314 收信故障文档及 Google Workspace Admin Help 174125 MX DNS 规范编制。"
+reviewStatus: "published"
+contentHash: "3fbe70cb82b9171c"
+author: "GlobalOps 账号安全研究组"
+diagramType: "dns"
+commercialDisclosure: false
+featured: false
+---
+
+<DirectAnswer title="核心结论" summary="Gmail 收不到邮件最常见的四大技术原因为：Google 账号 15GB 共享存储空间（含 Drive 与 Photos）已满导致新邮件被退信拒收；邮件被规则过滤器直接“跳过收件箱（Skip the Inbox）”或归入垃圾邮件/已删除邮件；开启了“转发并删除 Gmail 副本”；或 Google Workspace 企业邮箱域名的 MX 解析记录（smtp.google.com）缺失及发件人未配置 SPF/DKIM 遭到拒收。" />
+
+<Prerequisites items={[
+  "可登录 Gmail 网页端（mail.google.com）及 Google One 存储管理面板（one.google.com/storage）。",
+  "如涉及自定义企业域名收信异常，需具备域名 DNS 控制面板访问权限及终端 `dig` / `nslookup` 工具。",
+  "尽量向对方确认发信后是否收到系统退信通知（Bounce Message / NDR）及具体 SMTP 错误代码。"
+]} />
+
+在外贸接单与出海账号注册验证场景中，Gmail 收不到邮件往往意味着丢单或验证阻塞。表面看都是“收件箱空空如也”，但底层故障可能出在存储配额熔断、客户端静默过滤规则，或者是企业级 DNS 路由记录错配。
+
+## 排障第一步：核查“跨产品 15GB 共享存储配额”
+
+这是免费 Gmail 账户（及基础版配额接近上限时）最隐蔽的“无声杀手”。Google 账号下的 **Gmail、Google Drive、Google Photos** 共用同一份配额池。只要三者总和达到 100%，Gmail 就会在 SMTP 协议栈直接向外部发信方返回 `552 5.2.2 Over quota` 拒收。
+
+1. 立即打开 `https://one.google.com/storage` 查看柱状图到底被哪项业务占满。
+2. 在 Gmail 顶部搜索框输入以下专用检索指令，快速揪出最占空间的陈年附件并清理：
+
+```text
+has:attachment larger:10M
+```
+
+3. 删除不需要的超大邮件后，务必进入左侧菜单 **已删除邮件（Trash）** 与 **垃圾邮件（Spam）**，手动点击 **立即清空**。空间释放通常会在几分钟至数小时内生效。
+
+## 排障第二步：排查“已在邮箱里但不在收件箱”的静默分流
+
+如果存储空间充足，邮件其实可能已经成功投递到了你的服务器上，只是被规则或客户端“藏”起来了。
+
+1. **全域搜索 `in:anywhere`**：在 Gmail 顶部搜索框输入 `in:anywhere 发件人域名或关键词`。这一搜索算子会强制穿透收件箱、已归档、垃圾邮件与废纸篓全库查找。
+2. **核查过滤器（Filters）**：进入右上角齿轮 -> **查看所有设置 -> 过滤器和屏蔽的地址**。重点排查有没有某条规则勾选了 **“跳过收件箱（将其归档）”** 或 **“删除”**。如果之前在其它设备配置过黑名单或“退订并屏蔽”，发件人也会在这里被拦截。
+3. **检查转发与 POP/IMAP 吞信**：进入设置 -> **转发和 POP/IMAP**，核实是否开启了转发且下拉框错选为了 **“删除 Gmail 的副本”**；同时检查是否被旧版电脑端 Outlook/Foxmail 通过 POP3 协议拉取后未保留服务器副本。
+
+<TechDiagram type="dns" title="Gmail 与 Workspace 企业域名收信解析及拒收链路诊断" caption="邮件投递须先通过公网 MX 路由寻址至 Google 边缘网关，再依次接受 SPF/DKIM 发信人认证、存储配额校验及收件箱过滤规则分发。" />
+
+## 排障第三步：Google Workspace 企业域名邮箱 DNS 与认证诊断
+
+如果你使用的是公司独立域名（如 `sales@yourbrand.com`）收不到邮件，务必在本地终端使用 DNS 诊断命令检查当前公网解析状态：
+
+### 1. 使用 dig 命令检测 MX 与 TXT 解析现状
+
+```bash
+# 1. 检查域名 MX 邮件交换记录是否唯一且正确指向 Google
+dig +short MX yourbrand.com
+# 正确预期输出（新版）：1 smtp.google.com. （或旧版 5 条 aspmx.l.google.com 记录）
+
+# 2. 若需核验发件人域名为什么被 Gmail 拒收，可查询发件方 SPF 与 DMARC
+dig +short TXT yourbrand.com
+dig +short TXT _dmarc.yourbrand.com
+```
+
+### 2. 常见企业收信阻断原因及修复基准
+
+- **残留第三方旧 MX 记录**：域名 DNS 中同时存在腾讯云/阿里云旧企业邮的 MX 记录和 Google MX 记录。这会导致外部邮件随机投递到旧邮局而丢失。必须彻底删除所有非 Google 的旧 MX 记录，仅保留优先级为 `1` 的 `smtp.google.com`。
+- **发件人自身未符合 Google 强制认证要求**：自 2024 年起，Google 对向 Gmail 投递邮件的外部发件方执行严格的防伪校验，缺少有效 **SPF** 或 **DKIM** 记录的外部发件服务器会被直接返回 `550-5.7.26` 退信。若仅收不到某一家特定小网站或独立站发来的系统验证信，往往是对方的邮件服务器配置缺失 SPF/DKIM 遭到 Google 反垃圾网关拒绝，而非你本人邮箱故障。
+
+## 常见 SMTP 退信代码与故障快速定位表
+
+| 症状或对方收到的 SMTP 退信提示 | 故障根源定位 | 工程级解决措施 |
+| :--- | :--- | :--- |
+| `552-5.2.2 The email account is over quota` | 收件人 Google 共享云盘/相册/邮箱总存储达到 100% | 在 `one.google.com` 清理 Drive/Photos 或清空垃圾箱并升级存储 |
+| `550-5.1.1 The email account does not exist` | 收件邮箱拼写错误、账号未创建或别名未在后台配置 | 核对拼写；若为 Workspace 需在 Admin 后台确认别名或群组生效 |
+| `550-5.7.26 Unauthenticated email / SPF / DKIM` | **发件方**域名的邮件服务器缺少合格 SPF/DKIM 验证 | 通知发件方运维工程师补齐域名的 SPF、DKIM 与 DMARC 解析 |
+| 对方无退信，且搜索 `in:anywhere` 为空 | 可能是企业域内管理员设置了路由合规拦截，或触发延迟队列 | Workspace 管理员进入后台 **报告 > 电子邮件日志搜索** 追踪投递路径 |
+
+<Callout type="info" title="利用 Workspace Email Log Search 追踪企业丢信">
+对于 Google Workspace 管理员而言，无需盲目猜测邮件丢在哪里。在管理后台 `admin.google.com` 的 **报告（Reporting）> 电子邮件日志搜索（Email Log Search）** 中输入收发件人与时间段，即可清晰查看到邮件是在 SMTP 握手阶段被拒、被路由隔离还是已投递入用户某一个具体标签。
+</Callout>
+
+<ParameterTable title="Gmail 收信故障排查关键阈值与技术标准" rows={[
+  { name: "存储满载熔断阈值", value: "100%", unit: "空间占用率", note: "Gmail、Drive、Photos 任一项塞满总配额，收发邮件均会被即时冻结。" },
+  { name: "垃圾/废纸篓留存", value: "30", unit: "天 (Days)", note: "误入 Spam 或 Trash 的邮件会在 30 天后被系统永久物理清除。" },
+  { name: "Workspace 标准 MX", value: "smtp.google.com", unit: "优先级 1", note: "现代 Google Workspace 域名统一点指的单条高可用 MX 主机记录。" },
+  { name: "退信排查核心代码", value: "550 5.7.26 / 552 5.2.2", unit: "SMTP Status", note: "550 5.7.26 常代表发件方缺少 SPF/DKIM 认证；552 5.2.2 代表收件人邮箱空间已满。" }
+]} />
+
+<FaqBlock items={[
+  { question: "为什么我清理了 Gmail 里的旧邮件，还是提示空间已满收不到新邮件？", answer: "第一，删除邮件后它们只是进入了“已删除邮件（Trash）”，仍占配额，必须点击“立即清空已删除邮件”才会真实释放空间；第二，Google 的 15GB 空间由 Gmail、Google Drive（谷歌云盘）和 Google Photos（谷歌相册）共享，往往是云盘里的超大视频或手机自动备份的原始画质照片把空间占满了。" },
+  { question: "我已经设置了公司域名的 Google Workspace 邮箱，怎么外部客户总说发不过来或退信？", answer: "绝大部分情况是域名 DNS 中的 MX（邮件交换）记录没有正确指向 Google 服务器（`smtp.google.com`，优先级 `1`），或者同时残留了旧邮件服务商的 MX 记录导致部分邮件被路由去了旧服务器。可用 `dig MX yourdomain.com` 命令核对线上生效记录。" },
+  { question: "我清理空间并腾出好几个 GB 后，之前在满载期间漏掉的邮件还会补发过来吗？", answer: "取决于发件服务器策略。通常收件箱满载时 Gmail 会返回 SMTP `552-5.2.2 Over quota` 拒收状态（部分情况按临时延误退回重试）。在刚满载的最初数小时到一两天内清理空间，部分合规发件服务器会按重试队列重新投递；但若超出重发周期已产生永久退信通知，则只能请求对方重新发送一次。" }
+]} />
+
+<SourceList sources={[
+  { title: "Gmail 官方帮助：Gmail 官方收不到邮件标准排障流程", url: "https://support.google.com/mail/answer/7015314", publisher: "Gmail Help", verifiedAt: "2026-12-12", summary: "Gmail 官方收不到邮件标准排障流程，涵盖存储容量核查、垃圾箱与过滤器检查。" },
+  { title: "Google Workspace 管理指南：企业自定义域名 MX 记录标准取值（smtp.google.com）及冲突旧记录清理规范", url: "https://support.google.com/a/answer/174125", publisher: "Google Workspace Admin Help", verifiedAt: "2026-12-12", summary: "企业自定义域名 MX 记录标准取值（smtp.google.com）及冲突旧记录清理规范。" }
+]} />

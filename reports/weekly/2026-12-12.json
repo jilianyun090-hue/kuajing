@@ -1,0 +1,391 @@
+{
+  "reportDate": "2026-12-12",
+  "generatedAt": "2026-12-12T10:50:18.139Z",
+  "dryRun": true,
+  "aiStatus": "skipped_missing_api_key",
+  "blocked": true,
+  "blockedReasons": [
+    {
+      "code": "MISSING_AI_API_KEY",
+      "message": "缺少 AI_API_KEY 环境变量，已阻塞模型调用（严禁伪造 AI 生成结果）。"
+    }
+  ],
+  "aiConfigSummary": {
+    "hasApiKey": false,
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "maxWeeklyCostUsd": null,
+    "inputCostPer1M": null,
+    "outputCostPer1M": null
+  },
+  "cost": {
+    "totalCostUsd": 0,
+    "callsCount": 0,
+    "calls": []
+  },
+  "inventory": {
+    "totalDiskArticles": 160,
+    "publishedArticles": 160,
+    "pendingBacklogTasks": 0
+  },
+  "officialFeeds": {
+    "totalConfigured": 11,
+    "fetchedOk": 11,
+    "results": [
+      {
+        "feedId": "cloudflare-blog",
+        "url": "https://blog.cloudflare.com/rss/",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "github-blog",
+        "url": "https://github.blog/feed/",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "google-security-blog",
+        "url": "https://security.googleblog.com/feeds/posts/default",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "google-workspace-updates",
+        "url": "https://workspaceupdates.googleblog.com/feeds/posts/default",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "openai-news",
+        "url": "https://openai.com/news/rss.xml",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "anthropic-news",
+        "url": "https://www.anthropic.com/news",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "apple-developer-news",
+        "url": "https://developer.apple.com/news/rss/news.rss",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "shopify-changelog",
+        "url": "https://shopify.dev/changelog/feed.xml",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "ripe-labs",
+        "url": "https://labs.ripe.net/feed.xml",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "tiktok-for-business",
+        "url": "https://ads.tiktok.com/business/en-US/blog",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      },
+      {
+        "feedId": "youtube-official-blog",
+        "url": "https://blog.youtube/rss/",
+        "ok": true,
+        "status": 200,
+        "entriesCount": 0,
+        "error": null
+      }
+    ]
+  },
+  "searchConsoleData": {
+    "configured": false,
+    "status": "not_configured",
+    "path": null,
+    "recordsCount": 0,
+    "topQueries": []
+  },
+  "dedupeLimitations": [],
+  "legacySitesScanned": [
+    {
+      "site": "clash-jichang.org",
+      "path": "/Users/macbook/Desktop/clash-jichang.org",
+      "status": "indexed",
+      "articlesIndexed": 60
+    },
+    {
+      "site": "daoyiblog.com",
+      "path": "/Users/macbook/Desktop/daoyiblog.com",
+      "status": "indexed",
+      "articlesIndexed": 26
+    },
+    {
+      "site": "jichangtui。mom",
+      "path": "/Users/macbook/Desktop/jichangtui。mom",
+      "status": "indexed",
+      "articlesIndexed": 27
+    },
+    {
+      "site": "jichangtu。blog",
+      "path": "/Users/macbook/Desktop/jichangtu。blog",
+      "status": "indexed",
+      "articlesIndexed": 12
+    }
+  ],
+  "candidates": {
+    "maxAllowed": 5,
+    "generatedCount": 0,
+    "generated": [],
+    "failures": [],
+    "note": "AI 生成已跳过 (skipped_missing_api_key)，未伪造生成结果"
+  },
+  "reviews": {
+    "maxAllowed": 10,
+    "reviewedCount": 2,
+    "reviewed": [
+      {
+        "id": "art-151",
+        "slug": "chatgpt-account-eligibility-faq",
+        "action": "verified_only",
+        "verifiedAt": "2026-12-12",
+        "dateModified": "2026-12-12",
+        "dateModifiedChanged": false,
+        "sourceChecks": [
+          {
+            "url": "https://help.openai.com/en/articles/7947663-chatgpt-supported-countries",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://help.openai.com/en/articles/7967234-how-do-i-enable-multi-factor-authentication-mfa",
+            "ok": true,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "id": "art-150",
+        "slug": "github-account-registration-2fa-setup",
+        "action": "verified_only",
+        "verifiedAt": "2026-12-12",
+        "dateModified": "2026-12-12",
+        "dateModifiedChanged": false,
+        "sourceChecks": [
+          {
+            "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://docs.github.com/en/authentication/authenticating-with-a-passkey/about-passkeys",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+            "ok": true,
+            "status": 200
+          }
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "id": "art-156",
+        "slug": "ai-tools-email-verification-missing",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://help.openai.com/en/articles/9316501-i-m-not-receiving-my-verification-email",
+            "ok": false,
+            "status": 404
+          },
+          {
+            "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://support.google.com/mail/answer/1366858",
+            "ok": false,
+            "error": "流式读取响应体超出大小限制 (> 524288 bytes)"
+          }
+        ]
+      },
+      {
+        "id": "art-152",
+        "slug": "chatgpt-login-auth-failure-troubleshooting",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://help.openai.com/en/articles/7998225-why-can-t-i-log-in-to-chatgpt",
+            "ok": false,
+            "status": 404
+          },
+          {
+            "url": "https://help.openai.com/en/articles/9316501-i-m-not-receiving-my-verification-email",
+            "ok": false,
+            "status": 404
+          },
+          {
+            "url": "https://help.openai.com/en/articles/7947663-chatgpt-supported-countries",
+            "ok": true,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "id": "art-137",
+        "slug": "chrome-profile-sync-setup-guide",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://support.google.com/chrome/answer/185277",
+            "ok": false,
+            "error": "流式读取响应体超出大小限制 (> 524288 bytes)"
+          },
+          {
+            "url": "https://support.google.com/chrome/answer/1181420",
+            "ok": false,
+            "error": "流式读取响应体超出大小限制 (> 524288 bytes)"
+          }
+        ]
+      },
+      {
+        "id": "art-153",
+        "slug": "claude-account-eligibility-login-faq",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://support.anthropic.com/en/articles/8324938-where-can-i-access-claude",
+            "ok": false,
+            "status": 404
+          },
+          {
+            "url": "https://support.anthropic.com/en/articles/8114494-why-is-claude-asking-to-verify-my-phone-number",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://support.anthropic.com/en/articles/7996868-is-my-data-used-for-model-training",
+            "ok": false,
+            "status": 404
+          }
+        ]
+      },
+      {
+        "id": "art-147",
+        "slug": "discord-account-registration-email-verify",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://support.discord.com/hc/en-us/articles/360033931551-Getting-Started",
+            "ok": false,
+            "status": 403
+          },
+          {
+            "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+            "ok": false,
+            "status": 403
+          },
+          {
+            "url": "https://support.discord.com/hc/en-us/articles/12620128861463-New-Usernames-Display-Names",
+            "ok": false,
+            "status": 403
+          }
+        ]
+      },
+      {
+        "id": "art-160",
+        "slug": "ecommerce-staff-digital-account-security",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://csrc.nist.gov/publications/detail/sp/800-207/final",
+            "ok": false,
+            "status": 503
+          },
+          {
+            "url": "https://sellercentral.amazon.com/",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://www.facebook.com/business/help",
+            "ok": false,
+            "error": "流式读取响应体超出大小限制 (> 524288 bytes)"
+          }
+        ]
+      },
+      {
+        "id": "art-144",
+        "slug": "facebook-identity-verification-faq",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://www.facebook.com/help/159096464162185",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://www.facebook.com/help",
+            "ok": true,
+            "status": 200
+          },
+          {
+            "url": "https://www.facebook.com/business/help",
+            "ok": false,
+            "error": "流式读取响应体超出大小限制 (> 524288 bytes)"
+          }
+        ]
+      },
+      {
+        "id": "art-133",
+        "slug": "gmail-auto-forwarding-filters-guide",
+        "reason": "dry_run_source_issue_detected",
+        "sourceChecks": [
+          {
+            "url": "https://support.google.com/mail/answer/10957",
+            "ok": false,
+            "error": "流式读取响应体超出大小限制 (> 524288 bytes)"
+          },
+          {
+            "url": "https://support.google.com/mail/answer/6579",
+            "ok": false,
+            "error": "流式读取响应体超出大小限制 (> 524288 bytes)"
+          }
+        ]
+      }
+    ]
+  },
+  "reviewQueue": []
+}

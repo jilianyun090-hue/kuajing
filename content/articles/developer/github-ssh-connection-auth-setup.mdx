@@ -1,0 +1,254 @@
+---
+id: "art-105"
+backlogNumber: 105
+title: "GitHub SSH连接与身份验证配置指南"
+slug: "github-ssh-connection-auth-setup"
+category: "developer"
+topic: "github-acceleration"
+template: "tutorial"
+primaryKeyword: "GitHub SSH连接与身份验证配置"
+secondaryKeywords:
+  - "Ed25519 SSH密钥生成"
+  - "多GitHub账号SSH Config"
+  - "ssh-agent密钥管理"
+  - "Git Commit SSH签名"
+searchIntent: "how-to"
+description: "详解 GitHub SSH 身份验证完整工程配置流程，包括 Ed25519 算法密钥生成、ssh-agent 托管、~/.ssh/config 多账号密钥隔离、443 端口穿透及基于 SSH 密钥的 Git 提交签名验证。"
+directAnswer: "配置 GitHub SSH 身份验证应优先采用高强度且体积紧凑的 Ed25519 算法生成公私钥对（ssh-keygen -t ed25519），通过 ssh-agent 安全托管口令保护的私钥，并利用 ~/.ssh/config 的 IdentitiesOnly yes 指令实现个人账号与公司多组织账号的精确隔离。完成公钥绑定后，使用 ssh -T git@github.com 验证指纹与认证状态，同时建议将同一密钥配置为 Git Commit 签名密钥以防止提交者身份伪造。"
+prerequisites:
+  - "本机已安装 OpenSSH 客户端（macOS/Linux 内置，Windows 10/11 可启用 OpenSSH Client 或使用 Git Bash）"
+  - "已注册有效的 GitHub 账号并完成了基础邮箱验证与双重身份验证（2FA）"
+  - "明确区分本地仓库远端 URL 协议（SSH 格式 git@github.com:owner/repo.git 与 HTTPS 格式不可混用配置）"
+parameters:
+  - name: "推荐非对称密钥算法"
+    value: "Ed25519"
+    unit: "SSH Key Type"
+    note: "GitHub 官方推荐，相比传统 RSA 2048 安全性更高且握手开销更低"
+  - name: "私钥文件安全权限"
+    value: "600 (-rw-------)"
+    unit: "POSIX File Mode"
+    note: "权限过宽（如 644）会导致 OpenSSH 客户端直接拒绝读取私钥"
+  - name: "多账号隔离指令"
+    value: "IdentitiesOnly yes"
+    unit: "~/.ssh/config"
+    note: "强制客户端只发送当前 Host 指定的密钥，避免超出服务端尝试上限报错"
+  - name: "GitHub 官方 Ed25519 指纹"
+    value: "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
+    unit: "Host Key Fingerprint"
+    note: "首次连接 github.com 时务必与官方公布指纹比对后再输入 yes"
+faq:
+  - question: "执行 ssh -T git@github.com 时报错 Permission denied (publickey) 怎么排查？"
+    answer: "按顺序检查四点：第一，运行 ssh -Tv git@github.com 查看客户端实际尝试了哪个私钥文件；第二，运行 ssh-add -l 确认密钥是否已加入 ssh-agent；第三，核对 GitHub 账号 Settings -> SSH and GPG keys 中粘贴的公钥末尾是否意外多出了换行或缺失前缀；第四，检查本地仓库 git remote -v 是否误用了 HTTPS 地址或错误 Host 别名。"
+  - question: "同一台开发机如何同时连接个人 GitHub 账号与公司团队账号？"
+    answer: "由于 GitHub 不允许同一把 SSH 公钥同时绑定到两个不同的账号，必须生成两对独立密钥（如 id_ed25519_personal 与 id_ed25519_work）。随后在 ~/.ssh/config 中定义两个不同的 Host 别名（例如 github.com-personal 与 github.com-work），分别指向各自私钥并配置 IdentitiesOnly yes，最后克隆或修改远端 URL 使用对应 Host 别名即可。"
+  - question: "GitHub 已经支持 Passkey 和 PAT，为什么工程中仍广泛使用 SSH 认证？"
+    answer: "Passkey 主要用于浏览器端与 CLI 交互式登录保护账号安全，而开发机终端、自动化构建机及跳板机场景下的代码推拉需要非交互式的持久高安全通道。SSH 密钥不仅免除了每 90 天手动轮换 PAT 令牌的运维负担，还能配合硬件安全密钥（如 sk-ed25519）实现物理级防导出保护。"
+sources:
+  - title: "GitHub 官方文档：GitHub 官方 SSH 连接全流程文档"
+    url: "https://docs.github.com/en/authentication/connecting-to-github-with-ssh"
+    publisher: "GitHub Docs"
+    verifiedAt: "2026-12-12"
+    summary: "GitHub 官方 SSH 连接全流程文档，涵盖 Ed25519 密钥生成、ssh-agent 配置与连接测试。"
+  - title: "GitHub 官方文档：公布 GitHub 官方 RSA、ECDSA 与 Ed25519 服务器主机公钥指纹"
+    url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints"
+    publisher: "GitHub Docs"
+    verifiedAt: "2026-12-12"
+    summary: "公布 GitHub 官方 RSA、ECDSA 与 Ed25519 服务器主机公钥指纹，用于防范首次建连中间人欺骗。"
+  - title: "GitHub 官方文档：指导如何利用已有 SSH 密钥对本地 Git 提交进行密码学签名"
+    url: "https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits"
+    publisher: "GitHub Docs"
+    verifiedAt: "2026-12-12"
+    summary: "指导如何利用已有 SSH 密钥对本地 Git 提交进行密码学签名，在远程仓库显示 Verified 徽章。"
+relatedSlugs:
+  - "github-access-acceleration-troubleshooting"
+  - "github-actions-automated-deployment-intro"
+  - "cross-border-dev-team-repo-security"
+  - "github-clone-slow-causes-fixes"
+publishedAt: "2026-12-12"
+dateModified: "2026-12-12"
+verifiedAt: "2026-12-12"
+evidenceSummary: "依据 GitHub Docs SSH 密钥配置、官方 Host Key 指纹校验及 Commit 签名验证规范编写。"
+reviewStatus: "published"
+contentHash: "61dbfbdb7ab45c0b"
+author: "GlobalOps 研发工程组"
+diagramType: "auth"
+commercialDisclosure: false
+featured: false
+---
+
+<DirectAnswer
+  title="核心配置结论"
+  summary="配置 GitHub SSH 身份验证应优先采用高强度且体积紧凑的 Ed25519 算法生成公私钥对（ssh-keygen -t ed25519），通过 ssh-agent 安全托管口令保护的私钥，并利用 ~/.ssh/config 的 IdentitiesOnly yes 指令实现个人账号与公司多组织账号的精确隔离。完成公钥绑定后，使用 ssh -T git@github.com 验证指纹与认证状态，同时建议将同一密钥配置为 Git Commit 签名密钥以防止提交者身份伪造。"
+/>
+
+<Prerequisites
+  title="配置前置条件"
+  items={[
+    "本机已安装 OpenSSH 客户端（macOS/Linux 内置，Windows 10/11 可启用 OpenSSH Client 或使用 Git Bash）",
+    "已注册有效的 GitHub 账号并完成了基础邮箱验证与双重身份验证（2FA）",
+    "明确区分本地仓库远端 URL 协议（SSH 格式 git@github.com:owner/repo.git 与 HTTPS 格式不可混用配置）"
+  ]}
+/>
+
+## 一、生成高强度 Ed25519 密钥与目录权限加固
+
+GitHub 已在多年前停止支持存在安全隐患的 DSA 算法及部分弱哈希 RSA 签名模式。对于所有新部署的开发机与构建节点，推荐直接使用 `Ed25519` 算法生成密钥对：
+
+```bash
+# 生成 Ed25519 密钥，-C 填入你的 GitHub 主验证邮箱以便识别
+ssh-keygen -t ed25519 -C "dev-engineer@company.com" -f ~/.ssh/id_ed25519_github
+```
+
+执行过程中系统会提示输入私钥保护口令（Passphrase）。**工作站与个人笔记本务必设置强口令**，切勿直接回车留空——否则一旦开发机磁盘被镜像或文件意外同步到云盘，攻击者无需任何密码即可直接接管你的仓库读写权限。
+
+生成完成后，核对关键目录与文件权限是否符合 OpenSSH 严格的安全要求：
+
+```bash
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519_github
+chmod 644 ~/.ssh/id_ed25519_github.pub
+```
+
+<TechDiagram
+  type="auth"
+  title="GitHub SSH 非对称密钥握手与指纹核验流程"
+  caption="客户端先比对服务端 Host Key 指纹防范中间人攻击，随后通过 ssh-agent 调用本地私钥签名挑战完成零口令传输认证。"
+/>
+
+## 二、配置 ssh-agent 托管与绑定公钥到 GitHub
+
+为了避免每次执行 `git pull` 或 `git push` 都重复输入私钥保护口令，需要将私钥交由操作系统的 `ssh-agent` 在内存中安全缓存：
+
+```bash
+# 1. 启动 ssh-agent（Linux / Git Bash 环境常用；macOS 现代版本已原生集成）
+eval "$(ssh-agent -s)"
+
+# 2. 将私钥添加至代理托管（macOS 可附加 --apple-use-keychain 存入系统钥匙串）
+ssh-add ~/.ssh/id_ed25519_github
+
+# 3. 确认已加载的密钥指纹
+ssh-add -l
+```
+
+接下来复制公钥文本内容（切记是 `.pub` 结尾的公钥，绝对不要复制私钥内容）：
+
+```bash
+cat ~/.ssh/id_ed25519_github.pub
+```
+
+登录 GitHub 网页端，进入 `Settings` -> `SSH and GPG keys` -> `New SSH key`。在 `Key type` 中选择 `Authentication Key`（认证密钥），粘贴完整的 `ssh-ed25519 AAAA...` 文本并保存。
+
+## 三、多账号隔离配置与 443 端口穿透实战
+
+在跨境研发实际工作中，工程师经常需要在同一台电脑上同时维护“公司工作账号”与“个人开源账号”。由于 GitHub 禁止把同一份公钥添加进两个账号，必须建立严格的配置隔离规则。
+
+编辑 `~/.ssh/config`（权限设为 `600`）：
+
+```sshconfig
+# 工作账号（默认 github.com 走企业常用配置，若 22 端口受限可改 ssh.github.com:443）
+Host github.com
+  HostName ssh.github.com
+  Port 443
+  User git
+  IdentityFile ~/.ssh/id_ed25519_work
+  IdentitiesOnly yes
+
+# 个人开源账号（使用自定义 Host 别名隔离）
+Host github.com-personal
+  HostName ssh.github.com
+  Port 443
+  User git
+  IdentityFile ~/.ssh/id_ed25519_personal
+  IdentitiesOnly yes
+```
+
+这里有两项关键配置决定成败：
+1. **`IdentitiesOnly yes`**：OpenSSH 默认会按顺序把 `ssh-agent` 里加载的全部密钥逐一试探性发送给服务端。如果工作账号在前、个人密钥在后，服务端收到第一把匹配了“工作账号身份”的密钥时就会直接按工作账号鉴权，进而导致访问个人私有仓库报错 `Repository not found`。加入 `IdentitiesOnly yes` 可强制客户端只使用当前块指定的唯一密钥。
+2. **自定义别名使用方式**：克隆个人仓库时，将域名部分替换为别名即可：`git clone git@github.com-personal:myname/demo.git`。
+
+## 四、首次建连指纹校验与高频错误诊断
+
+配置完成后，执行官方连通性校验命令：
+
+```bash
+ssh -T git@github.com
+```
+
+首次连接时终端会提示确认服务端身份指纹（`The authenticity of host ... can't be established`）。请务必核对终端显示的 `SHA256` 字符串是否与 GitHub 官方公布的合法指纹完全一致（如 Ed25519 指纹为 `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`），确认无误后再输入 `yes` 将其写入 `~/.ssh/known_hosts`。
+
+| 常见错误提示 | 底层原因剖析 | 精确修复命令或排查步骤 |
+| :--- | :--- | :--- |
+| `Permission denied (publickey)` | 未加载对应私钥、公钥格式有误或未设 `IdentitiesOnly` | 执行 `ssh -Tv git@github.com` 观察 `Offering public key` 路径 |
+| `Bad owner or permissions on ~/.ssh/config` | 配置文件权限对同组或其他用户开放写入 | 执行 `chmod 600 ~/.ssh/config` 修正权限 |
+| `kex_exchange_identification: Connection closed` | 22 端口被防火墙拦截或代理干扰 | 在 `~/.ssh/config` 切换 `HostName ssh.github.com` 与 `Port 443` |
+| `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED` | known_hosts 记录了过期或异常主机指纹 | 核对官方指纹后运行 `ssh-keygen -R github.com` 更新记录 |
+
+## 五、进阶安全加固：启用 Git Commit SSH 签名
+
+任何人都可以通过 `git config user.email` 在本地伪造他人邮箱提交代码。为防止团队仓库内出现身份冒充，Git 2.34+ 已原生支持直接复用 SSH 密钥对 Commit 进行密码学签名，彻底省去繁琐的 GPG 配置。
+
+1. 在 GitHub 网页端 `SSH and GPG keys` 中再次点击 `New SSH key`，将 `Key type` 选为 **`Signing Key`** 并提交同一份公钥（注意同一个密钥可同时分别注册为 Authentication Key 和 Signing Key）。
+2. 在本地终端配置 Git 使用 SSH 签名：
+
+```bash
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519_github.pub
+git config --global commit.gpgsign true
+```
+
+此后每次执行 `git commit`，系统都会自动附加加密签名，推送到 GitHub 后提交记录旁会展示绿色的 `Verified` 认证徽章，大幅提升跨境协作的代码审计可信度。
+
+<ParameterTable
+  title="GitHub SSH 身份验证与签名关键参数表"
+  rows={[
+    { name: "推荐非对称密钥算法", value: "Ed25519", unit: "SSH Key Type", note: "GitHub 官方推荐，相比传统 RSA 2048 安全性更高且握手开销更低" },
+    { name: "私钥文件安全权限", value: "600 (-rw-------)", unit: "POSIX File Mode", note: "权限过宽（如 644）会导致 OpenSSH 客户端直接拒绝读取私钥" },
+    { name: "多账号隔离指令", value: "IdentitiesOnly yes", unit: "~/.ssh/config", note: "强制客户端只发送当前 Host 指定的密钥，避免超出服务端尝试上限报错" },
+    { name: "GitHub 官方 Ed25519 指纹", value: "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", unit: "Host Key Fingerprint", note: "首次连接 github.com 时务必与官方公布指纹比对后再输入 yes" }
+  ]}
+/>
+
+<FaqBlock
+  title="常见问题与配置解答（FAQ）"
+  items={[
+    {
+      question: "执行 ssh -T git@github.com 时报错 Permission denied (publickey) 怎么排查？",
+      answer: "按顺序检查四点：第一，运行 ssh -Tv git@github.com 查看客户端实际尝试了哪个私钥文件；第二，运行 ssh-add -l 确认密钥是否已加入 ssh-agent；第三，核对 GitHub 账号 Settings -> SSH and GPG keys 中粘贴的公钥末尾是否意外多出了换行或缺失前缀；第四，检查本地仓库 git remote -v 是否误用了 HTTPS 地址或错误 Host 别名。"
+    },
+    {
+      question: "同一台开发机如何同时连接个人 GitHub 账号与公司团队账号？",
+      answer: "由于 GitHub 不允许同一把 SSH 公钥同时绑定到两个不同的账号，必须生成两对独立密钥（如 id_ed25519_personal 与 id_ed25519_work）。随后在 ~/.ssh/config 中定义两个不同的 Host 别名（例如 github.com-personal 与 github.com-work），分别指向各自私钥并配置 IdentitiesOnly yes，最后克隆或修改远端 URL 使用对应 Host 别名即可。"
+    },
+    {
+      question: "GitHub 已经支持 Passkey 和 PAT，为什么工程中仍广泛使用 SSH 认证？",
+      answer: "Passkey 主要用于浏览器端与 CLI 交互式登录保护账号安全，而开发机终端、自动化构建机及跳板机场景下的代码推拉需要非交互式的持久高安全通道。SSH 密钥不仅免除了每 90 天手动轮换 PAT 令牌的运维负担，还能配合硬件安全密钥（如 sk-ed25519）实现物理级防导出保护。"
+    }
+  ]}
+/>
+
+<SourceList
+  title="官方参考来源与核验记录"
+  sources={[
+    {
+      title: "GitHub 官方文档：GitHub 官方 SSH 连接全流程文档",
+      url: "https://docs.github.com/en/authentication/connecting-to-github-with-ssh",
+      publisher: "GitHub Docs",
+      verifiedAt: "2026-12-12",
+      summary: "GitHub 官方 SSH 连接全流程文档，涵盖 Ed25519 密钥生成、ssh-agent 配置与连接测试。"
+    },
+    {
+      title: "GitHub 官方文档：公布 GitHub 官方 RSA、ECDSA 与 Ed25519 服务器主机公钥指纹",
+      url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints",
+      publisher: "GitHub Docs",
+      verifiedAt: "2026-12-12",
+      summary: "公布 GitHub 官方 RSA、ECDSA 与 Ed25519 服务器主机公钥指纹，用于防范首次建连中间人欺骗。"
+    },
+    {
+      title: "GitHub 官方文档：指导如何利用已有 SSH 密钥对本地 Git 提交进行密码学签名",
+      url: "https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits",
+      publisher: "GitHub Docs",
+      verifiedAt: "2026-12-12",
+      summary: "指导如何利用已有 SSH 密钥对本地 Git 提交进行密码学签名，在远程仓库显示 Verified 徽章。"
+    }
+  ]}
+/>

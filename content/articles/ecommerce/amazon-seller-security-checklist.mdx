@@ -1,0 +1,153 @@
+---
+id: "art-007"
+backlogNumber: 7
+title: "亚马逊卖家办公网络安全检查清单"
+slug: "amazon-seller-security-checklist"
+category: "ecommerce"
+topic: "ecommerce-acceleration"
+template: "tutorial"
+primaryKeyword: "亚马逊卖家办公网络安全清单"
+secondaryKeywords:
+  - "亚马逊 Seller Central 安全"
+  - "卖家两步验证 2SV"
+  - "ERP API 授权审计"
+  - "办公终端防钓鱼基线"
+searchIntent: "how-to"
+description: "一份面向亚马逊卖家 IT 负责人与店铺主管的可执行办公网络安全检查清单，覆盖 Seller Central 两步验证（2SV）、子账号最小权限、MWS/SP-API 第三方授权审计、企业邮箱防护与工作终端加固。"
+directAnswer: "亚马逊卖家办公网络安全应围绕「身份认证防劫持、权限最小化分权、第三方 API 定期清零、终端网络隔离」四大维度逐项落地。所有管理与运营账号必须启用基于验证器 App 或硬件密钥的两步验证（2SV）而非纯短信接收，严格审计 Selling Partner API（SP-API）外部软件授权，并对企业收款与登录邮箱强制部署 DMARC 与 MFA 防钓鱼。"
+prerequisites:
+  - "已明确亚马逊 Seller Central 主账号持有者及各职能子账号对应员工实名清单"
+  - "具备对团队办公电脑、路由器及企业域名 DNS（邮箱安全记录）的管理员权限"
+  - "已建立团队成员入离职账号交接与定期安全复核制度"
+parameters:
+  - name: "2SV 双因素覆盖率"
+    value: "100"
+    unit: "% 全员"
+    note: "主账号与全部子账号必须使用 Authenticator App 或硬件密钥作为首选 2SV 方式"
+  - name: "第三方 SP-API 授权审计周期"
+    value: "每 90"
+    unit: "天"
+    note: "在 User Permissions → Third-party developer and apps 中及时撤销过期或停用工具权限"
+  - name: "运营终端无操作锁屏超时"
+    value: "小于 5"
+    unit: "分钟"
+    note: "防止人员离开工位期间发生未授权的存款方式变更或紧急提现操作"
+  - name: "后台会话与凭证密码长度"
+    value: "大于 16"
+    unit: "字符"
+    note: "配合企业密码管理器生成唯一随机高强度密码，严禁跨平台重复使用"
+faq:
+  - question: "为什么不建议将主账号的两步验证（2SV）只绑定在老板个人手机短信上？"
+    answer: "手机短信容易因国际漫游延迟、更换号码、SIM 卡补办或手机丢失而失效，且团队协同办公时频繁索要短信验证码极易引发密码与验证码泄露。建议主账号配置专用的验证器 App 与备用硬件安全密钥，日常运营全部分配子账号各自绑定 2SV。"
+  - question: "在卖家后台授权过很多选品与 ERP 插件后，忘记取消授权有什么风险？"
+    answer: "第三方开发者通过 SP-API 获得的令牌可持续读取你的订单、库存、买家退货与财务报告，甚至部分具备修改商品列表与价格的写权限。一旦第三方软件自身服务器被攻破或账号弃用，就会成为核心经营数据泄露的通道。"
+  - question: "收到疑似亚马逊官方发送的「账户停用警告或存款信息核验」邮件如何安全核查？"
+    answer: "永远不要直接点击邮件内的登录链接！应先检查发件人域名与邮件头 SPF/DKIM/DMARC 认证结果，随后手动在浏览器打开已知的官方 Seller Central 书签网址，直接查看后台的「Performance Notifications（绩效通知）」是否有对应公告。"
+sources:
+  - title: "Amazon Seller Central：亚马逊卖家中心账户安全与权限管理入口"
+    url: "https://sellercentral.amazon.com/"
+    publisher: "Amazon Seller Central"
+    verifiedAt: "2026-12-12"
+    summary: "亚马逊卖家中心账户安全与权限管理入口，强调多成员独立权限与两步验证治理。"
+  - title: "NIST SP 800-63B 数字身份认证指南"
+    url: "https://pages.nist.gov/800-63-3/sp800-63b.html"
+    publisher: "NIST"
+    verifiedAt: "2026-12-12"
+    summary: "NIST 数字身份认证指南，明确基于硬件密钥与 TOTP 验证器相对于 SMS 短信验证的抗钓鱼优势。"
+  - title: "Google 账号帮助：Google 官方两步验证与账号保护文档"
+    url: "https://support.google.com/accounts/answer/185839"
+    publisher: "Google Account Help"
+    verifiedAt: "2026-12-12"
+    summary: "Google 官方两步验证与账号保护文档，包含恢复代码、Google 提示、Authenticator 与硬件安全密钥。"
+relatedSlugs:
+  - "multi-store-network-security"
+  - "trade-email-system-network-security"
+  - "ecommerce-team-account-device-management"
+  - "cross-border-network-setup"
+publishedAt: "2026-12-12"
+dateModified: "2026-12-12"
+verifiedAt: "2026-12-12"
+evidenceSummary: "结合亚马逊 Seller Central 安全治理规则、NIST SP 800-63B 认证指南与企业邮件/终端防钓鱼最佳实践制定。"
+reviewStatus: "published"
+contentHash: "dc826185cb4424cd"
+author: "GlobalOps 技术编辑部"
+diagramType: "auth"
+commercialDisclosure: false
+featured: false
+---
+
+<DirectAnswer title="核心结论" summary="亚马逊卖家办公网络安全应围绕「身份认证防劫持、权限最小化分权、第三方 API 定期清零、终端网络隔离」四大维度逐项落地。所有管理与运营账号必须启用基于验证器 App 或硬件密钥的两步验证（2SV）而非纯短信接收，严格审计 Selling Partner API（SP-API）外部软件授权，并对企业收款与登录邮箱强制部署 DMARC 与 MFA 防钓鱼。" />
+
+<Prerequisites items={[
+  "已明确亚马逊 Seller Central 主账号持有者及各职能子账号对应员工实名清单",
+  "具备对团队办公电脑、路由器及企业域名 DNS（邮箱安全记录）的管理员权限",
+  "已建立团队成员入离职账号交接与定期安全复核制度"
+]} />
+
+## 身份认证与 Seller Central 权限治理清单
+
+在亚马逊店铺的安全事件中，绝大多数非技术性失陷都源于「主账号共用、弱密码撞库以及企业邮箱沦陷」。当卖家登录邮箱被钓鱼攻破后，攻击者可直接拦截验证码并修改后台收款银行账户。因此，身份与权限检查是清单的第一优先级。
+
+<TechDiagram type="auth" title="亚马逊卖家后台零信任身份核验与分权模型" caption="主账号锁定硬件安全密钥并仅作财务审批，日常运营由独立 RBAC 子账号结合 TOTP 2SV 执行。" />
+
+### 核验检查项（每季度审计一次）
+
+1. **主账号密码唯一性与高强度**：确认主账号登录密码与企业内任何其他网站（如 ERP、邮箱、社媒）完全不同，长度不少于 16 位且保存在企业级加密密码库中。
+2. **两步验证（2SV）升级**：将主账号及核心财务权限子账号的 Preferred Method 设置为 **Authenticator App** 或 **FIDO2 硬件安全密钥**，仅将受控的企业备用手机号保留为 Secondary Backup Method。
+3. **子账号（User Permissions）最小授权**：严禁给普通选品、广告投手或客服开放 `Deposit Methods（存款方式）`、`Charge Methods（信用卡设置）` 及 `Manage Global Users` 的查看与编辑权限。
+4. **离职人员实时回收**：确认已离职员工的 Seller Central 子账号状态已设为 Removed，同时轮换其曾接触过的企业公共邮箱或 ERP 子账号凭据。
+
+## 第三方应用授权（SP-API）与数据接口清单
+
+跨境运营高度依赖选品软件、ERP、广告自动化工具和利润核算系统，这些服务大多通过 Amazon Selling Partner API（SP-API）接入店铺数据。每季度应在卖家中心 `Settings → User Permissions → Manage Your Apps` 中逐项排查：
+
+| 检查维度 | 合规安全状态 | 高风险预警信号 | 处置动作 |
+| :--- | :--- | :--- | :--- |
+| 授权应用状态 | 仅保留当前在用且签署过保密协议的服务商 | 出现已停用、试用过期或团队无人认领的陌生开发者 ID | 立即点击 **Revoke（撤销授权）** |
+| 数据访问范围 | 仅授予业务所需的 Orders、Catalog 或 Ads 权限 | 简单选品工具申请了完整的财务结算、买家个人 PII 数据权限 | 核查必要性，考虑更换权限收敛的替代工具 |
+| 凭证与密钥存放 | ERP 系统采用 OAuth 授权令牌，不在本地明文写死密钥 | 在共享表格或聊天记录中传递 API Secret、Refresh Token | 强制重置令牌并统一收纳进受管密钥系统 |
+
+## 办公网络与终端设备加固清单
+
+即使平台端做好了权限管控，如果办公电脑和局域网处于不设防状态，浏览器内存与本地 Cookie 仍可能被恶意插件或勒索软件盗取。
+
+### 1. 网络隔离与固定可控出口
+
+- **独立运营网段**：将连接卖家后台的电脑接入独立办公 VLAN，与访客 Wi-Fi、外包人员设备物理或逻辑隔离。
+- **杜绝不可信共享网络**：运营人员在出差使用酒店公共 Wi-Fi 或咖啡厅开放网络时，必须先接入企业受管的安全加密网络回到公司安全边界，绝不允许裸连公共无线网处理后台及财务操作。
+- **DNS 安全解析**：在办公网关启用 DNS-over-HTTPS（DoH）与恶意域名拦截策略，屏蔽已知高危钓鱼域名。
+
+### 2. 终端软件与防钓鱼基线
+
+- **浏览器扩展白名单**：禁止在办公浏览器安装非官方商店来源的 `.crx` 离线脚本或来路不明的免费比价、自动点击插件。
+- **反钓鱼邮件校验**：检查店铺绑定的企业邮箱是否已在域名 DNS 层正确部署 `SPF`、`DKIM` 与 `DMARC (p=reject 或 quarantine)`，并启用邮箱客户端的高危外部发件人警告标示。
+- **浏览器配置检查**：确认办公机已开启系统自动安全更新、全盘加密，并可在本地快速核验当前网络与 DNS 解析是否指向正常权威地址：
+
+```bash
+# 核验卖家后台登录域名的 DNS 解析与 TLS 证书颁发机构是否合法（防本地劫持）
+dig +short sellercentral.amazon.com
+openssl s_client -connect sellercentral.amazon.com:443 -servername sellercentral.amazon.com </dev/null 2>/dev/null | openssl x509 -noout -issuer -subject -dates
+```
+
+<Callout type="compliance" title="安全审计原则">
+本清单专注于企业账户资产保护、合规分权治理与办公网终端防御。遇到平台安全核验或资料复审时，务必通过 Seller Central 官方后台绩效通道按真实合规业务材料提交，切勿尝试任何非正规手段干预认证流程。
+</Callout>
+
+<ParameterTable title="亚马逊卖家办公网络安全核心基线参数" rows={[
+  {"name": "2SV 双因素覆盖率", "value": "100", "unit": "% 全员", "note": "主账号与全部子账号必须使用 Authenticator App 或硬件密钥作为首选 2SV 方式"},
+  {"name": "第三方 SP-API 授权审计周期", "value": "每 90", "unit": "天", "note": "在 User Permissions → Third-party developer and apps 中及时撤销过期或停用工具权限"},
+  {"name": "运营终端无操作锁屏超时", "value": "小于 5", "unit": "分钟", "note": "防止人员离开工位期间发生未授权的存款方式变更或紧急提现操作"},
+  {"name": "后台会话与凭证密码长度", "value": "大于 16", "unit": "字符", "note": "配合企业密码管理器生成唯一随机高强度密码，严禁跨平台重复使用"}
+]} />
+
+<FaqBlock items={[
+  {"question": "为什么不建议将主账号的两步验证（2SV）只绑定在老板个人手机短信上？", "answer": "手机短信容易因国际漫游延迟、更换号码、SIM 卡补办或手机丢失而失效，且团队协同办公时频繁索要短信验证码极易引发密码与验证码泄露。建议主账号配置专用的验证器 App 与备用硬件安全密钥，日常运营全部分配子账号各自绑定 2SV。"},
+  {"question": "在卖家后台授权过很多选品与 ERP 插件后，忘记取消授权有什么风险？", "answer": "第三方开发者通过 SP-API 获得的令牌可持续读取你的订单、库存、买家退货与财务报告，甚至部分具备修改商品列表与价格的写权限。一旦第三方软件自身服务器被攻破或账号弃用，就会成为核心经营数据泄露的通道。"},
+  {"question": "收到疑似亚马逊官方发送的「账户停用警告或存款信息核验」邮件如何安全核查？", "answer": "永远不要直接点击邮件内的登录链接！应先检查发件人域名与邮件头 SPF/DKIM/DMARC 认证结果，随后手动在浏览器打开已知的官方 Seller Central 书签网址，直接查看后台的「Performance Notifications（绩效通知）」是否有对应公告。"}
+]} />
+
+<SourceList sources={[
+  {"title": "Amazon Seller Central：亚马逊卖家中心账户安全与权限管理入口", "url": "https://sellercentral.amazon.com/", "publisher": "Amazon Seller Central", "verifiedAt": "2026-12-12", "summary": "亚马逊卖家中心账户安全与权限管理入口，强调多成员独立权限与两步验证治理。"},
+  {"title": "NIST SP 800-63B 数字身份认证指南", "url": "https://pages.nist.gov/800-63-3/sp800-63b.html", "publisher": "NIST", "verifiedAt": "2026-12-12", "summary": "NIST 数字身份认证指南，明确基于硬件密钥与 TOTP 验证器相对于 SMS 短信验证的抗钓鱼优势。"},
+  {"title": "Google 账号帮助：Google 官方两步验证与账号保护文档", "url": "https://support.google.com/accounts/answer/185839", "publisher": "Google Account Help", "verifiedAt": "2026-12-12", "summary": "Google 官方两步验证与账号保护文档，包含恢复代码、Google 提示、Authenticator 与硬件安全密钥。"}
+]} />

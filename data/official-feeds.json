@@ -1,0 +1,105 @@
+{
+  "version": "1.0.0",
+  "description": "GlobalOps V2.0 官方公开技术更新源与政策文档清单（仅限公开 HTTP(S)，通过 safeFetch 抓取与 Prompt Injection 隔离）",
+  "feeds": [
+    {
+      "id": "cloudflare-blog",
+      "publisher": "Cloudflare",
+      "title": "Cloudflare Official Blog",
+      "url": "https://blog.cloudflare.com/rss/",
+      "type": "rss",
+      "categories": ["network", "ecommerce", "developer"],
+      "topics": ["independent-site-optimization", "sd-wan-architecture", "international-leased-lines"]
+    },
+    {
+      "id": "github-blog",
+      "publisher": "GitHub",
+      "title": "The GitHub Blog",
+      "url": "https://github.blog/feed/",
+      "type": "rss",
+      "categories": ["developer", "ai"],
+      "topics": ["github-acceleration", "ai-productivity-tools"]
+    },
+    {
+      "id": "google-security-blog",
+      "publisher": "Google",
+      "title": "Google Security Blog",
+      "url": "https://security.googleblog.com/feeds/posts/default",
+      "type": "atom",
+      "categories": ["accounts", "resources", "developer"],
+      "topics": ["google-account-verification", "social-media-network"]
+    },
+    {
+      "id": "google-workspace-updates",
+      "publisher": "Google Workspace",
+      "title": "Google Workspace Updates",
+      "url": "https://workspaceupdates.googleblog.com/feeds/posts/default",
+      "type": "atom",
+      "categories": ["resources", "accounts", "ai"],
+      "topics": ["google-account-verification", "ai-productivity-tools"]
+    },
+    {
+      "id": "openai-news",
+      "publisher": "OpenAI",
+      "title": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "type": "rss",
+      "categories": ["ai"],
+      "topics": ["ai-productivity-tools"]
+    },
+    {
+      "id": "anthropic-news",
+      "publisher": "Anthropic",
+      "title": "Anthropic News",
+      "url": "https://www.anthropic.com/news",
+      "type": "html",
+      "categories": ["ai"],
+      "topics": ["ai-productivity-tools"]
+    },
+    {
+      "id": "apple-developer-news",
+      "publisher": "Apple",
+      "title": "Apple Developer News",
+      "url": "https://developer.apple.com/news/rss/news.rss",
+      "type": "rss",
+      "categories": ["accounts", "resources"],
+      "topics": ["google-account-verification"]
+    },
+    {
+      "id": "shopify-changelog",
+      "publisher": "Shopify",
+      "title": "Shopify Developer Changelog",
+      "url": "https://shopify.dev/changelog/feed.xml",
+      "type": "rss",
+      "categories": ["ecommerce"],
+      "topics": ["independent-site-optimization", "ecommerce-acceleration"]
+    },
+    {
+      "id": "ripe-labs",
+      "publisher": "RIPE NCC",
+      "title": "RIPE Labs Network Research",
+      "url": "https://labs.ripe.net/feed.xml",
+      "type": "rss",
+      "categories": ["network", "developer"],
+      "topics": ["international-leased-lines", "sd-wan-architecture"]
+    },
+    {
+      "id": "tiktok-for-business",
+      "publisher": "TikTok",
+      "title": "TikTok for Business Blog",
+      "url": "https://ads.tiktok.com/business/en-US/blog",
+      "type": "html",
+      "categories": ["social"],
+      "topics": ["tiktok-live-setup", "social-media-network"]
+    },
+    {
+      "id": "youtube-official-blog",
+      "publisher": "YouTube",
+      "title": "YouTube Official Blog",
+      "url": "https://blog.youtube/rss/",
+      "type": "rss",
+      "categories": ["social"],
+      "topics": ["tiktok-live-setup", "social-media-network"]
+    }
+  ]
+}

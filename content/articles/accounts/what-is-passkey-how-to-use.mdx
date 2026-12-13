@@ -1,0 +1,228 @@
+---
+id: "art-158"
+backlogNumber: 158
+title: "Passkey通行密钥是什么？如何使用"
+slug: "what-is-passkey-how-to-use"
+category: "accounts"
+topic: "google-account-verification"
+template: "encyclopedia"
+primaryKeyword: "Passkey通行密钥是什么如何使用"
+secondaryKeywords:
+  - "WebAuthn与FIDO2原理"
+  - "抗钓鱼无密码登录"
+  - "同步型与硬件绑定型Passkey"
+  - "跨设备扫码认证CTAP"
+searchIntent: "informational"
+description: "依据FIDO Alliance与W3C WebAuthn标准，系统解析Passkey通行密钥的公私钥加密原理、域绑定抗钓鱼机制、云同步型与硬件安全密钥区别，以及在Google、GitHub、Microsoft等平台的实战部署指南。"
+directAnswer: "Passkey（通行密钥）是基于FIDO2（W3C WebAuthn + CTAP2）开放标准的无密码加密身份凭据。创建时设备会在本地安全区生成唯一公私钥对，服务端仅存公钥、私钥绝不离开受保护硬件或端到端加密云钥匙串。由于私钥签名严格绑定目标网站的Relying Party ID域名，Passkey不仅免除了记忆复杂密码与接收短信验证码的繁琐，更从密码学底层彻底免疫仿冒域名钓鱼与服务端撞库泄露。"
+prerequisites:
+  - "使用现代操作系统与浏览器（iOS 16+、Android 9+、macOS Ventura+、Windows 10/11 及最新版 Chrome/Safari/Edge）"
+  - "设备已启用屏幕锁定生物识别（Face ID、Touch ID、Windows Hello）或本地设备 PIN"
+  - "如使用跨设备云同步 Passkey，已开启 iCloud 钥匙串、Google 密码管理器或可信第三方密码库的端到端加密同步"
+  - "如用于高权限企业管理账号，建议额外准备至少一枚物理 FIDO2 硬件安全密钥（如 YubiKey）"
+parameters:
+  - name: "底层协议标准"
+    value: "FIDO2 (WebAuthn + CTAP2)"
+    unit: "W3C / FIDO Alliance"
+    note: "WebAuthn 负责浏览器与站点通信，CTAP2 负责手机跨端扫码或 USB/NFC 密钥交互。"
+  - name: "核心密码算法"
+    value: "ES256 (ECDSA P-256) / EdDSA"
+    unit: "非对称公私钥"
+    note: "每个网站独立生成专属密钥对，即使服务器数据库被脱库也无法还原用户私钥。"
+  - name: "抗钓鱼校验核心"
+    value: "Relying Party ID (RP ID)"
+    unit: "Origin 域名绑定"
+    note: "浏览器严格比对页面真实 Origin 与 RP ID，仿冒钓鱼网站绝无法调出正牌站点的 Passkey。"
+  - name: "常见支持平台"
+    value: "Google / GitHub / Microsoft / X / Discord"
+    unit: "主流海外平台"
+    note: "支持单步免密登录，或在传统登录中作为最高安全强度的双因素验证手段。"
+faq:
+  - question: "如果我在笔记本电脑上创建的 Passkey，换到别人的电脑或公司临时机器怎么登录？"
+    answer: "依靠 FIDO2 的跨设备认证（Cross-Device Authentication / Hybrid Transport）机制。在陌生电脑登录页面点击「使用通行密钥」并选择「使用手机或平板电脑（Use another device）」，电脑屏幕会展示一个包含加密会话信息的 QR 二维码；用你随身携带且存有 Passkey 的手机扫码，双方通过蓝牙低功耗（BLE）确认近场物理存在后，手机端完成指纹确认即可授权电脑安全登录，且你的私钥全程不会复制到那台陌生电脑上。"
+  - question: "通行密钥和传统的 TOTP 谷歌/微软验证器相比，安全性高在哪里？"
+    answer: "TOTP 6 位动态数字本质上依然是「共享静态密钥的派生密码」，如果用户误入高度仿真的钓鱼网站并在假页面输入了密码和 6 位 TOTP 验证码，攻击者可以在 30 秒有效期内实时转发登录并劫持会话。而 Passkey 的签名挑战由浏览器直接读取当前真实 TLS 域名（RP ID）计算生成——面对假冒域名，系统压根不会提供签名凭证，从原理上彻底消灭实时中间人钓鱼。"
+  - question: "手机丢失或损坏后，Passkey 会连同所有海外账号一起锁死吗？"
+    answer: "现代主流消费级 Passkey 属于「同步型通行密钥（Synced Passkeys）」，通过 iCloud 钥匙串、Google 密码管理器或跨平台密码管理器进行端到端加密备份，只要你能通过主账号认证登录新设备，通行密钥会自动同步恢复。作为工程师最佳实践，仍强烈建议为关键账号同时保留至少 2 个不同途径的 Passkey（例如手机同步型 + 一枚抽屉冷备的 YubiKey 硬件密钥）及离线纸质恢复码。"
+sources:
+  - title: "FIDO 联盟通行密钥（Passkey）技术规范"
+    url: "https://fidoalliance.org/passkeys/"
+    publisher: "FIDO Alliance"
+    verifiedAt: "2026-12-12"
+    summary: "FIDO 联盟官方通行密钥白皮书与技术架构总览，定义同步型与设备绑定型凭证分类。"
+  - title: "web.dev 通行密钥与 WebAuthn 身份认证指南"
+    url: "https://web.dev/articles/passkeys"
+    publisher: "Google web.dev"
+    verifiedAt: "2026-12-12"
+    summary: "Google 开发者平台 WebAuthn 通行密钥工程指南，详解公私钥挑战流程、RP ID 域校验及 Conditional UI。"
+  - title: "Google 账号帮助：Google 账号开启、管理与跨设备使用 Passkey 通行密钥的官方操作指南"
+    url: "https://support.google.com/accounts/answer/13548313"
+    publisher: "Google Account Help"
+    verifiedAt: "2026-12-12"
+    summary: "Google 账号开启、管理与跨设备使用 Passkey 通行密钥的官方操作指南。"
+relatedSlugs:
+  - "google-vs-microsoft-authenticator-comparison"
+  - "github-account-registration-2fa-setup"
+  - "microsoft-account-registration-security"
+  - "overseas-tool-account-backup-recovery"
+publishedAt: "2026-12-12"
+dateModified: "2026-12-12"
+verifiedAt: "2026-12-12"
+evidenceSummary: "核验 FIDO Alliance 与 web.dev WebAuthn 标准规范及 Google/GitHub/Microsoft 官方 Passkey 部署文档，系统梳理密码学原理与实操。"
+reviewStatus: "published"
+contentHash: "715c71240842d773"
+author: "GlobalOps 数字安全与身份组"
+diagramType: "auth"
+commercialDisclosure: false
+featured: true
+---
+
+<DirectAnswer
+  title="核心结论"
+  summary="Passkey（通行密钥）是基于FIDO2（W3C WebAuthn + CTAP2）开放标准的无密码加密身份凭据。创建时设备会在本地安全区生成唯一公私钥对，服务端仅存公钥、私钥绝不离开受保护硬件或端到端加密云钥匙串。由于私钥签名严格绑定目标网站的Relying Party ID域名，Passkey不仅免除了记忆复杂密码与接收短信验证码的繁琐，更从密码学底层彻底免疫仿冒域名钓鱼与服务端撞库泄露。"
+/>
+
+<Prerequisites
+  title="适用条件与合规前提"
+  items={[
+    "使用现代操作系统与浏览器（iOS 16+、Android 9+、macOS Ventura+、Windows 10/11 及最新版 Chrome/Safari/Edge）",
+    "设备已启用屏幕锁定生物识别（Face ID、Touch ID、Windows Hello）或本地设备 PIN",
+    "如使用跨设备云同步 Passkey，已开启 iCloud 钥匙串、Google 密码管理器或可信第三方密码库的端到端加密同步",
+    "如用于高权限企业管理账号，建议额外准备至少一枚物理 FIDO2 硬件安全密钥（如 YubiKey）"
+  ]}
+/>
+
+## 为什么密码与短信验证码正在被 Passkey 淘汰？
+
+过去三十年里，互联网身份验证一直依赖「服务器与用户共享同一个秘密（密码）」的脆弱模型：用户为省事在不同网站复用密码导致撞库泄露；短信（SMS）和 TOTP 动态数字码虽然增加了第二道门槛，但在面对实时代理钓鱼网站（AiTM Phishing）或 SIM 卡劫持时依然容易失守。
+
+**Passkey（通行密钥）**由苹果、谷歌、微软与 FIDO 联盟共同推动落地，彻底将认证模型升级为**非对称公钥密码体系**。在注册和登录的整个生命周期里，服务器不再保存任何可用于伪造登录的秘密，用户也无需再背诵任何字符串。
+
+## 技术原理解析：WebAuthn、CTAP2 与抗钓鱼机制
+
+Passkey 并非某家厂商的私有产品，而是建立在 **FIDO2** 开放技术栈之上，主要由两大核心协议协同驱动：
+
+1. **W3C WebAuthn（Web Authentication API）**：浏览器与目标网站后端之间的标准接口，负责发起密钥创建（`navigator.credentials.create`）与签名断言请求（`navigator.credentials.get`）。
+2. **CTAP2（Client-to-Authenticator Protocol）**：负责浏览器与外部验证器（如插入 USB 口的 YubiKey，或者通过二维码+蓝牙连接的智能手机）之间的加密通信协议。
+
+### 注册与挑战-应答（Challenge-Response）全流程
+
+```javascript
+// WebAuthn 浏览器端核心调用抽象（需运行在 HTTPS 安全上下文中）
+const assertion = await navigator.credentials.get({
+  publicKey: {
+    challenge: serverRandomNonceBuffer, // 服务端每次生成的防重放随机挑战值
+    rpId: "github.com",                 // 依赖方域标识符，浏览器强制校验与当前 Origin 一致
+    userVerification: "preferred"       // 要求通过指纹、面容或设备 PIN 验证本地持有人
+  },
+  mediation: "conditional"              // 支持在用户名输入框自动填充面板直接提示 Passkey
+});
+```
+
+整个过程分为四个严密步骤：
+- **注册阶段**：设备安全区（TPM 或 Apple Secure Enclave）为当前网站生成一对全新的随机公私钥。私钥加密封存本地或端到端同步，**仅公钥连同 Credential ID 发送给网站服务器保存**。
+- **登录阶段**：网站下发一次性随机挑战字节（Challenge），浏览器检查页面 TLS 证书域名是否与 `rpId` 匹配。
+- **本地核验**：用户通过指纹、Face ID 或设备锁屏 PIN 授权解锁本地私钥（注意：**生物特征数据永远留在设备本地硬件芯片内，绝不上传至任何网站服务器**）。
+- **验签放行**：设备用私钥对挑战值与真实域名哈希进行数字签名并返回，服务器使用库存公钥验签通过即完成登录。
+
+<TechDiagram
+  type="auth"
+  title="FIDO2 / WebAuthn Passkey 公私钥挑战签名与跨端 CTAP2 认证架构"
+  caption="私钥不出安全区与密码库加密容器，浏览器依托 RP ID 域名强校验阻断实时钓鱼代理。"
+/>
+
+## 同步型 Passkey 与硬件绑定型 Passkey 对比
+
+在企业实际安全架构中，Passkey 按私钥是否允许离开单一物理芯片分为两类，二者并非替代而是互补关系：
+
+| 特性维度 | 云同步型 Passkey（Synced Passkeys） | 设备/硬件绑定型（Device-bound Passkeys） |
+| :--- | :--- | :--- |
+| 存储载体 | Apple iCloud 钥匙串、Google 密码管理器、1Password / Bitwarden | 物理 FIDO2 安全密钥（如 YubiKey 5 系列）、独立电脑 TPM |
+| 多终端便利性 | 极高，登录同一苹果/谷歌账号或密码库即自动全端可用 | 需随身物理插拔或 NFC 轻触确认 |
+| 丢失容灾成本 | 低（新设备同步主账号即可找回全部通行密钥） | 若未注册第二把备用硬件密钥，物理损坏即失去该密钥 |
+| 安全隔离等级 | 依赖云端密码库主账号与恢复机制的防护强度 | **最高**（私钥物理不可导出，满足金融与高管级零信任合规） |
+
+## 如何在主流海外平台部署与日常使用 Passkey？
+
+目前 Google、Microsoft、GitHub、Discord、WhatsApp、Apple 与 Amazon 等主流出海平台均已全面上线 Passkey 支持。建议按以下通用规范完成配置：
+
+1. **开启系统基础防护**：确保手机或电脑已开启锁屏密码及生物识别（Touch ID / Face ID / Windows Hello），并开启对应生态的钥匙串同步（如需要跨设备使用）。
+2. **前往平台安全中心添加**：登录目标海外账号后，进入 **Security / Password and authentication** 面板，找到 **Passkeys** 选项并点击 **Create a passkey**，使用设备生物识别确认后，为该密钥填入清晰可读的命名（如 `Work-MacBook-Pro`）。
+3. **跨设备临时登录操作（Cross-Device Auth）**：在他人电脑或未登录同步账号的设备上访问目标网站时，选择「使用其他设备上的通行密钥（Use a phone or tablet）」，打开存有 Passkey 的手机相机扫描屏幕上的专属 QR 码（通过近场蓝牙防异地转发校验），在手机上按指纹即可完成该桌面浏览器的单次登录。
+
+<Callout type="compliance" title="企业运营团队 Passkey 部署边界提醒">
+对于多人共用的企业共享资产账号，切勿将通行密钥绑定在某位员工个人的私人 iCloud 钥匙串中，否则员工离职将带走登录凭据。公共协作资产应通过企业版密码管理器（如 1Password Business / Bitwarden Teams）统一托管 Passkey，或由管理员物理保管实体 FIDO2 硬件安全密钥。
+</Callout>
+
+<ParameterTable
+  title="Passkey 通行密钥核心工程基准"
+  rows={[
+    {
+      name: "底层协议标准",
+      value: "FIDO2 (WebAuthn + CTAP2)",
+      unit: "W3C / FIDO Alliance",
+      note: "WebAuthn 负责浏览器与站点通信，CTAP2 负责手机跨端扫码或 USB/NFC 密钥交互。"
+    },
+    {
+      name: "核心密码算法",
+      value: "ES256 (ECDSA P-256) / EdDSA",
+      unit: "非对称公私钥",
+      note: "每个网站独立生成专属密钥对，即使服务器数据库被脱库也无法还原用户私钥。"
+    },
+    {
+      name: "抗钓鱼校验核心",
+      value: "Relying Party ID (RP ID)",
+      unit: "Origin 域名绑定",
+      note: "浏览器严格比对页面真实 Origin 与 RP ID，仿冒钓鱼网站绝无法调出正牌站点的 Passkey。"
+    },
+    {
+      name: "常见支持平台",
+      value: "Google / GitHub / Microsoft / X / Discord",
+      unit: "主流海外平台",
+      note: "支持单步免密登录，或在传统登录中作为最高安全强度的双因素验证手段。"
+    }
+  ]}
+/>
+
+<FaqBlock
+  items={[
+    {
+      question: "如果我在笔记本电脑上创建的 Passkey，换到别人的电脑或公司临时机器怎么登录？",
+      answer: "依靠 FIDO2 的跨设备认证（Cross-Device Authentication / Hybrid Transport）机制。在陌生电脑登录页面点击「使用通行密钥」并选择「使用手机或平板电脑（Use another device）」，电脑屏幕会展示一个包含加密会话信息的 QR 二维码；用你随身携带且存有 Passkey 的手机扫码，双方通过蓝牙低功耗（BLE）确认近场物理存在后，手机端完成指纹确认即可授权电脑安全登录，且你的私钥全程不会复制到那台陌生电脑上。"
+    },
+    {
+      question: "通行密钥和传统的 TOTP 谷歌/微软验证器相比，安全性高在哪里？",
+      answer: "TOTP 6 位动态数字本质上依然是「共享静态密钥的派生密码」，如果用户误入高度仿真的钓鱼网站并在假页面输入了密码和 6 位 TOTP 验证码，攻击者可以在 30 秒有效期内实时转发登录并劫持会话。而 Passkey 的签名挑战由浏览器直接读取当前真实 TLS 域名（RP ID）计算生成——面对假冒域名，系统压根不会提供签名凭证，从原理上彻底消灭实时中间人钓鱼。"
+    },
+    {
+      question: "手机丢失或损坏后，Passkey 会连同所有海外账号一起锁死吗？",
+      answer: "现代主流消费级 Passkey 属于「同步型通行密钥（Synced Passkeys）」，通过 iCloud 钥匙串、Google 密码管理器或跨平台密码管理器进行端到端加密备份，只要你能通过主账号认证登录新设备，通行密钥会自动同步恢复。作为工程师最佳实践，仍强烈建议为关键账号同时保留至少 2 个不同途径的 Passkey（例如手机同步型 + 一枚抽屉冷备的 YubiKey 硬件密钥）及离线纸质恢复码。"
+    }
+  ]}
+/>
+
+<SourceList
+  sources={[
+    {
+      title: "FIDO 联盟通行密钥（Passkey）技术规范",
+      url: "https://fidoalliance.org/passkeys/",
+      publisher: "FIDO Alliance",
+      verifiedAt: "2026-12-12",
+      summary: "FIDO 联盟官方通行密钥白皮书与技术架构总览，定义同步型与设备绑定型凭证分类。"
+    },
+    {
+      title: "web.dev 通行密钥与 WebAuthn 身份认证指南",
+      url: "https://web.dev/articles/passkeys",
+      publisher: "Google web.dev",
+      verifiedAt: "2026-12-12",
+      summary: "Google 开发者平台 WebAuthn 通行密钥工程指南，详解公私钥挑战流程、RP ID 域校验及 Conditional UI。"
+    },
+    {
+      title: "Google 账号帮助：Google 账号开启、管理与跨设备使用 Passkey 通行密钥的官方操作指南",
+      url: "https://support.google.com/accounts/answer/13548313",
+      publisher: "Google Account Help",
+      verifiedAt: "2026-12-12",
+      summary: "Google 账号开启、管理与跨设备使用 Passkey 通行密钥的官方操作指南。"
+    }
+  ]}
+/>

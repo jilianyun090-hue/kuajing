@@ -1,0 +1,161 @@
+---
+id: "art-130"
+backlogNumber: 130
+title: "Google账号安全设置完整检查清单"
+slug: "google-account-security-checklist"
+category: "accounts"
+topic: "google-account-verification"
+template: "tutorial"
+primaryKeyword: "Google账号安全设置检查清单"
+secondaryKeywords:
+  - "Google Passkey通行密钥配置"
+  - "Google Security Checkup"
+  - "谷歌高级保护计划"
+  - "出海账号抗钓鱼基线"
+searchIntent: "how-to"
+description: "构建工程级 Google 账号安全防御体系的完整检查清单，涵盖 Passkey 通行密钥与硬件安全密钥部署、去短信化 2FA 改造、OAuth 权限治理、备用恢复冗余及高级保护计划评估。"
+directAnswer: "一套完整的 Google 账号高安全基线应包含五大核心层级：启用 Passkey 通行密钥或 FIDO2 硬件安全密钥实现抗钓鱼无密码认证、在两步验证中优先使用验证器 App 并降级或移除易受 SIM 卡劫持的短信通道、配置跨服务商辅助邮箱与 10 组离线备用码、每季度运行一次 Security Checkup 清理冗余设备与 OAuth 授权，并对高权限广告/域名账号评估开启高级保护计划。"
+prerequisites:
+  - "账号当前可正常进入 myaccount.google.com 控制台，且已完成基础辅助信息核验。"
+  - "支持生物识别（指纹/面容）的现代操作系统或支持 FIDO2 的物理硬件安全密钥。"
+  - "用于保管主密码与 8 位离线备用码的独立加密密码管理器或物理保险存档。"
+parameters:
+  - name: "最高优先级认证"
+    value: "Passkey / FIDO2 硬件密钥"
+    unit: "WebAuthn 公私钥"
+    note: "基于域名绑定非对称加密签名，从协议层免疫中间人钓鱼攻击。"
+  - name: "安全体检官方入口"
+    value: "myaccount.google.com/security-checkup"
+    unit: "HTTPS URL"
+    note: "一站式巡检设备登录、近期安全事件、第三方访问与 Gmail 设置。"
+  - name: "建议巡检周期"
+    value: "每 90"
+    unit: "天 (Days)"
+    note: "建议跨境团队每季度对核心资产绑定账号执行一次全量安全复盘。"
+  - name: "企业高危账号方案"
+    value: "高级保护计划 (APP)"
+    unit: "Advanced Protection"
+    note: "强制要求双硬件密钥或 Passkey 认证，并拦截高风险非信任第三方 OAuth 应用。"
+faq:
+  - question: "启用 Passkey 通行密钥后，是不是就可以直接删掉原有的谷歌账号密码了？"
+    answer: "Google 的 Passkey 属于逐步替代日常输入密码的高安全登录方式，但在系统底层目前仍要求账户保留一个高强度主密码作为特定旧客户端及边缘恢复流水的回退凭证。启用 Passkey 后应勾选或保持使用随机强密码，并将其封存进密码库，日常尽量直接用 Passkey 刷指纹/面容登录。"
+  - question: "为什么高安全基线建议不要仅依赖“手机短信（SMS）”作为两步验证方法？"
+    answer: "传统 SMS 短信在通信协议上缺乏端到端加密且不绑定登录页面域名，存在 SIM 卡换卡攻击（SIM Swapping）、国际短信漫游延迟丢包以及钓鱼页面实时转发验证码的风险。相比之下，Passkey 或硬件安全密钥通过 WebAuthn 绑定 `google.com` 源站域名，即便误入仿冒网站也不会输出有效签名。"
+  - question: "个人和中小跨境卖家有必要开启 Google 高级保护计划（Advanced Protection Program）吗？"
+    answer: "如果该 Google 账号直接控制着月流水较大的 Google Ads 广告管理账户（MCC）、核心独立站 Google Search Console、YouTube 品牌主频道或 Google Cloud 生产环境项目，非常值得评估开启；若账号日常需要大量对接各类第三方 Shopify/ERP 插件做 OAuth 授权测试，则需提前确认这些软件已被列入 Google 安全白名单，否则开启后部分第三方非认证插件的接入会被拦截。"
+sources:
+  - title: "Google 账号帮助：Google 官方 Passkey 通行密钥工作原理、跨设备同步及抗钓鱼安全优势指南"
+    url: "https://support.google.com/accounts/answer/13548313"
+    publisher: "Google Account Help"
+    verifiedAt: "2026-12-12"
+    summary: "Google 官方 Passkey 通行密钥工作原理、跨设备同步及抗钓鱼安全优势指南。"
+  - title: "Google 账号帮助：Google 官方安全检查（Security Checkup）、两步验证强弱分级及第三方应用管理建议"
+    url: "https://support.google.com/accounts/answer/46526"
+    publisher: "Google Account Help"
+    verifiedAt: "2026-12-12"
+    summary: "Google 官方安全检查（Security Checkup）、两步验证强弱分级及第三方应用管理建议。"
+  - title: "Google 安全中心：Google 高级保护计划官方介绍"
+    url: "https://landing.google.com/advancedprotection/"
+    publisher: "Google Safety Center"
+    verifiedAt: "2026-12-12"
+    summary: "Google 高级保护计划官方介绍，涵盖强硬件密钥约束、拦截恶意下载与限制非认证数据访问。"
+relatedSlugs:
+  - "google-authenticator-phone-migration"
+  - "google-account-recovery-email-security"
+  - "google-suspicious-sign-in-alert-handling"
+  - "what-is-passkey-how-to-use"
+publishedAt: "2026-12-12"
+dateModified: "2026-12-12"
+verifiedAt: "2026-12-12"
+evidenceSummary: "依据 Google Account Help 13548313、46526 及 Google Safety Center 高级保护计划官方文档编写。"
+reviewStatus: "published"
+contentHash: "8a8c5ec61401e89b"
+author: "GlobalOps 账号安全研究组"
+diagramType: "auth"
+commercialDisclosure: false
+featured: true
+---
+
+<DirectAnswer title="核心结论" summary="一套完整的 Google 账号高安全基线应包含五大核心层级：启用 Passkey 通行密钥或 FIDO2 硬件安全密钥实现抗钓鱼无密码认证、在两步验证中优先使用验证器 App 并降级或移除易受 SIM 卡劫持的短信通道、配置跨服务商辅助邮箱与 10 组离线备用码、每季度运行一次 Security Checkup 清理冗余设备与 OAuth 授权，并对高权限广告/域名账号评估开启高级保护计划。" />
+
+<Prerequisites items={[
+  "账号当前可正常进入 myaccount.google.com 控制台，且已完成基础辅助信息核验。",
+  "支持生物识别（指纹/面容）的现代操作系统或支持 FIDO2 的物理硬件安全密钥。",
+  "用于保管主密码与 8 位离线备用码的独立加密密码管理器或物理保险存档。"
+]} />
+
+在跨境业务运维中，一个 Google 账号往往串联起 Gmail 商务往来、Google Ads 投放资金、Google Analytics 站点数据以及 Chrome 书签与密钥库。传统的“弱密码 + 短信验证码”在现代钓鱼攻击、恶意扩展偷取会话以及跨国 SIM 漫游失效面前已十分脆弱。本清单以纵深防御（Defense in Depth）原则，提供可直接逐项打勾落地的安全加固基线。
+
+## 第一层：认证凭据去短信化与 Passkey 升级
+
+身份认证方式的安全强度从高到低存在显著代差。请打开 `myaccount.google.com/security`，在 **“登录 Google 的方式”** 区域按以下顺序改造：
+
+### 1. 部署 Passkey 通行密钥与强主密码
+在常用的手机或电脑上创建至少 2 个 Passkey（例如主力手机系统级密钥 + 笔记本 Touch ID/Windows Hello），实现基于 FIDO2/WebAuthn 公私钥的非对称验证。Passkey 强制校验浏览器访问的真实域名，即使遇到高仿钓鱼网站也不会签名放行。同时，设置不少于 16 位的随机主密码，确保该密码在团队内部任何其他独立站后台或普通 SaaS 平台中**零复用**。
+
+### 2. 两步验证（2SV）通道去短信化改造
+开启两步验证后，优先使用 **Google Authenticator**（TOTP）或 **物理硬件安全密钥（如 YubiKey）**；若已确认验证器与备用码妥善保管，建议在极高敏账号中谨慎评估是否撤除普通短信（SMS）作为日常登录 2FA 触发器，仅保留恢复电话用于极端锁定场景。
+
+<TechDiagram type="auth" title="Google 账号五层纵深安全防御检查架构" caption="从前端 WebAuthn 抗钓鱼入口、去短信化 2FA、OAuth 最小权限隔离到可信恢复链路的完整安全闭环。" />
+
+## 第二层：恢复链路冗余与防锁死备份
+
+安全的另一面是“高可用性”——既要防盗，也要防自己因设备损坏而永久失联。
+
+- [ ] **绑定异构辅助邮箱**：辅助邮箱应使用独立企业域名或非同源邮箱服务商，且确认已完成 6 位校验码激活。
+- [ ] **验证有效辅助手机**：填入长期实名持有且开通国际短信功能的实体移动运营商号码。
+- [ ] **下载并加密封存 10 组 8 位备用码**：前往两步验证页面找到 **备用码（Backup codes）**，生成全新的 10 组 8 位一次性数字并打印纸质备份或存入离线密码管理器。**注意**：切勿以明文 `Backup-codes.txt` 形式直接上传至同一个 Google Drive 网盘中（否则账号被锁时无法访问网盘查看备用码）。
+
+## 第三层：常规会话清理与 OAuth 最小权限审计
+
+授权过度的浏览器插件与第三方 SaaS 应用是导致业务数据静默泄漏的高发入口。建议每 90 天执行一次全量审计：
+
+```text
+1. 访问官方一键体检页面：https://myaccount.google.com/security-checkup
+2. [您的设备] ──▶ 注销超过 90 天未活跃、已离职员工或已出售测试手机的登录会话
+3. [第三方访问权限] ──▶ 撤销不再使用的 ERP、选品插件、爬虫工具对 Gmail/Drive 的读取权限
+4. [Gmail 安全设置] ──▶ 核对无未知转发规则，确保开启“增强型安全浏览（Enhanced Safe Browsing）”
+```
+
+## 第四层：账号防钓鱼与信息隐私保护检查项
+
+| 安全检查项 | 推荐安全基线标准 | 风险等级 | 控制台直达路径 |
+| :--- | :--- | :--- | :--- |
+| **Passkey 通行密钥** | 至少绑定 2 台设备（防单机丢失） | 核心必选 | `myaccount.google.com/signinoptions/passkeys` |
+| **增强型安全浏览** | 在 Chrome 与账号层均开启强化钓鱼防护 | 高推荐 | `myaccount.google.com/account-enhanced-safe-browsing` |
+| **应用专用密码** | 如无老旧 POP/SMTP 客户端需求应保持 0 个启用 | 中高风险 | `myaccount.google.com/apppasswords` |
+| **第三方 OAuth 审计** | 仅保留必要业务 SaaS，清理高权限冗余授权 | 核心必选 | `myaccount.google.com/connections` |
+| **Google 高级保护计划** | 仅极高价值资产账户按需开启（双密钥约束） | 企业专项 | `landing.google.com/advancedprotection/` |
+
+## 第五层：何时应当开启 Google 高级保护计划（APP）？
+
+如果你的某一个 Google 账号充当着企业最顶层的资产保险箱（例如管理千万级预算的 Google Ads MCC 主账号、Google Workspace 超级管理员主账号、核心品牌 YouTube 频道），常规保护可能仍不足以抵御针对性的鱼叉式钓鱼。此时可评估接入 **Google 高级保护计划（Advanced Protection Program）**：
+
+### 1. 强硬件约束与第三方访问封锁
+每次在新设备登录都必须使用物理安全密钥或 Passkey 校验，彻底禁用普通短信和 TOTP 验证码作为登录凭证；系统默认阻止绝大部分未通过 Google 严苛安全认证的第三方非官方应用访问你的 Gmail 和 Google Drive 数据，并增强 Chrome 对未知可执行文件下载的深度扫描。
+
+### 2. 启用前的冗余备份要求
+一旦丢失所有凭证，账户恢复需经过更长周期、更严格的人工/系统复核，因此在开启前务必至少备齐一主一备两枚硬件安全密钥或双设备 Passkey。
+
+<Callout type="info" title="跨团队协作请使用原生角色委派而非共享密码">
+对于 Shopify 独立站优化师、海外媒体投放专员或财务审计人员，请充分利用 Google Analytics、Google Ads、Search Console 与 Google Workspace 的原生成员权限邀请（RBAC）功能，分配每个人自己的账号并授予最小权限，切忌把主账号的密码和 Authenticator 密钥发到微信群共享使用。
+</Callout>
+
+<ParameterTable title="Google 账号安全基线核心指标与巡检参数" rows={[
+  { name: "最高优先级认证", value: "Passkey / FIDO2 硬件密钥", unit: "WebAuthn 公私钥", note: "基于域名绑定非对称加密签名，从协议层免疫中间人钓鱼攻击。" },
+  { name: "安全体检官方入口", value: "myaccount.google.com/security-checkup", unit: "HTTPS URL", note: "一站式巡检设备登录、近期安全事件、第三方访问与 Gmail 设置。" },
+  { name: "建议巡检周期", value: "每 90", unit: "天 (Days)", note: "建议跨境团队每季度对核心资产绑定账号执行一次全量安全复盘。" },
+  { name: "企业高危账号方案", value: "高级保护计划 (APP)", unit: "Advanced Protection", note: "强制要求双硬件密钥或 Passkey 认证，并拦截高风险非信任第三方 OAuth 应用。" }
+]} />
+
+<FaqBlock items={[
+  { question: "启用 Passkey 通行密钥后，是不是就可以直接删掉原有的谷歌账号密码了？", answer: "Google 的 Passkey 属于逐步替代日常输入密码的高安全登录方式，但在系统底层目前仍要求账户保留一个高强度主密码作为特定旧客户端及边缘恢复流水的回退凭证。启用 Passkey 后应勾选或保持使用随机强密码，并将其封存进密码库，日常尽量直接用 Passkey 刷指纹/面容登录。" },
+  { question: "为什么高安全基线建议不要仅依赖“手机短信（SMS）”作为两步验证方法？", answer: "传统 SMS 短信在通信协议上缺乏端到端加密且不绑定登录页面域名，存在 SIM 卡换卡攻击（SIM Swapping）、国际短信漫游延迟丢包以及钓鱼页面实时转发验证码的风险。相比之下，Passkey 或硬件安全密钥通过 WebAuthn 绑定 `google.com` 源站域名，即便误入仿冒网站也不会输出有效签名。" },
+  { question: "个人和中小跨境卖家有必要开启 Google 高级保护计划（Advanced Protection Program）吗？", answer: "如果该 Google 账号直接控制着月流水较大的 Google Ads 广告管理账户（MCC）、核心独立站 Google Search Console、YouTube 品牌主频道或 Google Cloud 生产环境项目，非常值得评估开启；若账号日常需要大量对接各类第三方 Shopify/ERP 插件做 OAuth 授权测试，则需提前确认这些软件已被列入 Google 安全白名单，否则开启后部分第三方非认证插件的接入会被拦截。" }
+]} />
+
+<SourceList sources={[
+  { title: "Google 账号帮助：Google 官方 Passkey 通行密钥工作原理、跨设备同步及抗钓鱼安全优势指南", url: "https://support.google.com/accounts/answer/13548313", publisher: "Google Account Help", verifiedAt: "2026-12-12", summary: "Google 官方 Passkey 通行密钥工作原理、跨设备同步及抗钓鱼安全优势指南。" },
+  { title: "Google 账号帮助：Google 官方安全检查（Security Checkup）、两步验证强弱分级及第三方应用管理建议", url: "https://support.google.com/accounts/answer/46526", publisher: "Google Account Help", verifiedAt: "2026-12-12", summary: "Google 官方安全检查（Security Checkup）、两步验证强弱分级及第三方应用管理建议。" },
+  { title: "Google 安全中心：Google 高级保护计划官方介绍", url: "https://landing.google.com/advancedprotection/", publisher: "Google Safety Center", verifiedAt: "2026-12-12", summary: "Google 高级保护计划官方介绍，涵盖强硬件密钥约束、拦截恶意下载与限制非认证数据访问。" }
+]} />

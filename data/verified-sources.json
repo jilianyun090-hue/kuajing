@@ -1,0 +1,47 @@
+{
+  "verifiedAt": "2026-12-12",
+  "categories": {
+    "ecommerce": [
+      { "title": "Shopify Storefront Performance & Core Web Vitals", "url": "https://shopify.dev/docs/storefronts/themes/best-practices/performance", "publisher": "Shopify Dev", "verifiedAt": "2026-12-12", "summary": "Shopify 官方主题性能优化指南，涵盖 Liquid 渲染耗时优化、LCP<=2.5s、INP<=200ms 与 CLS<=0.1 指标。" },
+      { "title": "Cloudflare Cache Rules Official Documentation", "url": "https://developers.cloudflare.com/cache/how-to/cache-rules/", "publisher": "Cloudflare Docs", "verifiedAt": "2026-12-12", "summary": "Cloudflare 官方缓存规则文档，说明默认不缓存 HTML 页面的行为及边缘缓存 TTL 配置与会话路由排除。" },
+      { "title": "web.dev Time to First Byte (TTFB)", "url": "https://web.dev/articles/ttfb", "publisher": "Google web.dev", "verifiedAt": "2026-12-12", "summary": "Google 官方 TTFB 指标定义，建议首字节时间低于 800ms 以保障后续 LCP 渲染预算。" },
+      { "title": "Seller Central Account Health & Security Best Practices", "url": "https://sellercentral.amazon.com/", "publisher": "Amazon Seller Central", "verifiedAt": "2026-12-12", "summary": "亚马逊卖家中心账户安全与权限管理入口，强调多成员独立权限与两步验证治理。" }
+    ],
+    "network": [
+      { "title": "RFC 4271 - A Border Gateway Protocol 4 (BGP-4)", "url": "https://datatracker.ietf.org/doc/html/rfc4271", "publisher": "IETF", "verifiedAt": "2026-12-12", "summary": "BGP-4 协议标准文档，明确 BGP 通过 TCP 179 端口保证自治系统间路由信息可靠交换。" },
+      { "title": "NIST SP 800-207 - Zero Trust Architecture", "url": "https://csrc.nist.gov/publications/detail/sp/800-207/final", "publisher": "NIST CSRC", "verifiedAt": "2026-12-12", "summary": "零信任网络架构标准定义，阐述基于策略引擎、策略管理与策略执行点的持续最小权限验证。" },
+      { "title": "RFC 9293 - Transmission Control Protocol (TCP)", "url": "https://datatracker.ietf.org/doc/html/rfc9293", "publisher": "IETF", "verifiedAt": "2026-12-12", "summary": "TCP 传输控制协议现行规范，解释拥塞控制、BDP 带宽时延积与重传机制对跨洋链路吞吐的影响。" },
+      { "title": "Cloudflare DNS Record Types Reference", "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/", "publisher": "Cloudflare Docs", "verifiedAt": "2026-12-12", "summary": "权威 DNS 记录类型参考，包括 A、AAAA、CNAME、MX、TXT（SPF/DKIM/DMARC）解析逻辑与约束。" }
+    ],
+    "social": [
+      { "title": "TikTok Help Center - Account & 2-Step Verification", "url": "https://support.tiktok.com/en/safety-hc/account-and-user-safety/account-safety", "publisher": "TikTok Support", "verifiedAt": "2026-12-12", "summary": "TikTok 官方账号安全文档，要求开启双重验证（验证器 App 与邮箱/手机组合）并防范未授权访问。" },
+      { "title": "OBS Studio Documentation & Encoding Guidelines", "url": "https://obsproject.com/kb/", "publisher": "OBS Project", "verifiedAt": "2026-12-12", "summary": "OBS 官方知识库，阐述 CBR 恒定码率、2 秒关键帧间隔及硬件编码器预设配置准则。" },
+      { "title": "YouTube Live Encoder Settings & Bitrates", "url": "https://support.google.com/youtube/answer/2853702", "publisher": "YouTube Help", "verifiedAt": "2026-12-12", "summary": "YouTube 官方直播编码器码率与分辨率对照规范，涵盖 1080p60/30 推荐码率及 48kHz AAC 音频要求。" },
+      { "title": "Meta Business Help Center - Two-Factor Authentication", "url": "https://www.facebook.com/business/help", "publisher": "Meta Business Help", "verifiedAt": "2026-12-12", "summary": "Meta 官方企业资产安全指南，建议在 Business Manager 中强制全员使用验证器 App 或硬件密钥。" }
+    ],
+    "ai": [
+      { "title": "OpenAI Data Controls & Supported Countries", "url": "https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance", "publisher": "OpenAI Help Center", "verifiedAt": "2026-12-12", "summary": "OpenAI 官方数据控制说明，介绍“为所有人改进模型”开关及 API/企业版默认不用于训练的承诺。" },
+      { "title": "Anthropic Supported Regions & Privacy Policy", "url": "https://support.anthropic.com/en/articles/8324938-where-can-i-access-claude", "publisher": "Anthropic Support", "verifiedAt": "2026-12-12", "summary": "Anthropic 官方支持地区政策及商业版/API 数据治理说明。" },
+      { "title": "Google Gemini Apps Privacy Hub", "url": "https://support.google.com/gemini/answer/13594961", "publisher": "Google Support", "verifiedAt": "2026-12-12", "summary": "Google Gemini 官方隐私与活动记录控制文档，说明历史保存与模型改进开关的分离管理及 Workspace 域控策略。" }
+    ],
+    "resources": [
+      { "title": "Apple Support - Change your Apple Account country or region", "url": "https://support.apple.com/en-us/118283", "publisher": "Apple Support", "verifiedAt": "2026-12-12", "summary": "Apple 官方账户地区变更前置条件：余额清零、取消订阅、无待处理预购/退款、具备目标地区有效支付方式。" },
+      { "title": "Google Play Help - How to change your Google Play country", "url": "https://support.google.com/googleplay/answer/7431675", "publisher": "Google Play Help", "verifiedAt": "2026-12-12", "summary": "Google Play 官方地区变更规则：每 12 个月仅限变更一次，需身处目标地区并具备当地有效付款方式。" }
+    ],
+    "developer": [
+      { "title": "GitHub Docs - Using SSH over the HTTPS port", "url": "https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port", "publisher": "GitHub Docs", "verifiedAt": "2026-12-12", "summary": "GitHub 官方文档，说明在 22 端口受限网络下通过 ssh.github.com 的 443 端口建立 SSH 连接的方法。" },
+      { "title": "Docker Docs - Registry Mirror & Rate Limits", "url": "https://docs.docker.com/docker-hub/image-registry-pull-through-cache/", "publisher": "Docker Docs", "verifiedAt": "2026-12-12", "summary": "Docker 官方 Pull-Through Cache 镜像缓存配置及 Hub 拉取频率限制应对方案。" },
+      { "title": "Bing Webmaster Tools & IndexNow Documentation", "url": "https://www.bing.com/indexnow", "publisher": "Microsoft Bing", "verifiedAt": "2026-12-12", "summary": "Bing 与 IndexNow 协议官方指南，用于网站上线及内容变更后的实时标准化 URL 推送。" },
+      { "title": "Google Search Central - Structured Data & SEO", "url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data", "publisher": "Google Search Central", "verifiedAt": "2026-12-12", "summary": "Google 搜索中心官方指南，规范 JSON-LD 结构化数据（Article、BreadcrumbList、FAQPage）的正确部署。" }
+    ],
+    "accounts": [
+      { "title": "Google Account Help - Secure your account & 2-Step Verification", "url": "https://support.google.com/accounts/answer/185839", "publisher": "Google Account Help", "verifiedAt": "2026-12-12", "summary": "Google 官方两步验证与账号保护文档，包含恢复代码、Google 提示、Authenticator 与硬件安全密钥。" },
+      { "title": "Google Account Help - Passkeys sign-in guide", "url": "https://support.google.com/accounts/answer/13548313", "publisher": "Google Account Help", "verifiedAt": "2026-12-12", "summary": "Google 官方通行密钥（Passkey）说明，基于 WebAuthn 公私钥与设备生物识别实现抗钓鱼无密码登录。" },
+      { "title": "Gmail Help - Automatically forward emails & filters", "url": "https://support.google.com/mail/answer/10957", "publisher": "Gmail Help", "verifiedAt": "2026-12-12", "summary": "Gmail 官方自动转发与过滤器组合配置文档。" },
+      { "title": "Telegram FAQ - Passkeys & Two-Step Verification", "url": "https://telegram.org/faq", "publisher": "Telegram", "verifiedAt": "2026-12-12", "summary": "Telegram 官方说明，涵盖短信验证码、云密码（Two-Step Verification）及 Passkey 登录。" },
+      { "title": "Discord Support - Multi-Factor Authentication & Passkeys", "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication", "publisher": "Discord Support", "verifiedAt": "2026-12-12", "summary": "Discord 官方 MFA、TOTP 校验器、备用码及安全密钥/Passkey 配置文档。" },
+      { "title": "WhatsApp Help Center - Two-Step Verification & Passkeys", "url": "https://faq.whatsapp.com/1278661612895630", "publisher": "WhatsApp FAQ", "verifiedAt": "2026-12-12", "summary": "WhatsApp 官方两步验证 PIN、关联邮箱及 Passkey 无短信恢复机制文档。" },
+      { "title": "Microsoft Support - Passkeys & Microsoft Authenticator", "url": "https://support.microsoft.com/en-us/account-billing/how-to-go-passwordless-with-your-microsoft-account-674ce301-3574-4387-a93d-916751764c43", "publisher": "Microsoft Support", "verifiedAt": "2026-12-12", "summary": "Microsoft 官方无密码账户与 Authenticator/Passkey 逐步替代短信验证指南。" }
+    ]
+  }
+}
