@@ -37,7 +37,10 @@ export default function RootLayout({
 }>) {
   const orgJsonLd = buildOrganizationJsonLd();
   const websiteJsonLd = buildWebsiteJsonLd();
-  const baiduVerify = process.env.BAIDU_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION;
+  const baiduVerify =
+    process.env.BAIDU_SITE_VERIFICATION ||
+    process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION ||
+    'codeva-IXuqqa1Tlw';
   const bingVerify = process.env.BING_SITE_VERIFICATION || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
 
   return (

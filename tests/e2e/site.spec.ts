@@ -131,6 +131,7 @@ test.describe('GlobalOps 出海技术志全站核心功能、交互与合规验�
 
     await page.goto('/');
     await expect(page.locator('meta[name="applicable-device"]')).toHaveAttribute('content', 'pc,mobile');
+    await expect(page.locator('meta[name="baidu-site-verification"]')).toHaveAttribute('content', 'codeva-IXuqqa1Tlw');
     await expect(page.getByRole('heading', { name: /长尾问题库/ })).toBeVisible();
 
     const resLongtail = await request.get('/topics/longtail-troubleshooting/');
