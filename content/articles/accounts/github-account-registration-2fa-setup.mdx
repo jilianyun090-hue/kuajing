@@ -1,82 +1,101 @@
 ---
-id: "art-150"
+id: art-150
 backlogNumber: 150
-title: "GitHub账号注册与两步验证配置指南"
-slug: "github-account-registration-2fa-setup"
-category: "accounts"
-topic: "github-acceleration"
-template: "tutorial"
-primaryKeyword: "GitHub账号注册与两步验证配置"
+title: GitHub账号注册与两步验证配置指南
+slug: github-account-registration-2fa-setup
+category: accounts
+topic: github-acceleration
+template: tutorial
+primaryKeyword: GitHub账号注册与两步验证配置
 secondaryKeywords:
-  - "GitHub强制2FA设置"
-  - "GitHub Passkey通行密钥"
-  - "GitHub恢复代码备份"
-  - "GitHub SSH与PAT分离"
-searchIntent: "how-to"
-description: "依据GitHub官方安全文档，系统详解GitHub账号合规注册、全员强制2FA政策应对、TOTP验证器与Passkey通行密钥单步登录配置、16组恢复代码备份及Git命令行SSH/PAT凭据治理。"
-directAnswer: "GitHub已全面实施代码贡献者强制两步验证（2FA）政策，所有活跃账号均须在注册后完成TOTP验证器应用、Passkey通行密钥或GitHub Mobile推送的配置，并离线下载保存16组一次性Recovery Codes。其中Passkey基于WebAuthn公钥标准，可同时满足密码与2FA两项要求实现抗钓鱼单步登录；同时Git命令行操作须通过SSH Ed25519密钥或Fine-grained PAT令牌完成认证，严禁使用主密码直连。"
+  - GitHub强制2FA设置
+  - GitHub Passkey通行密钥
+  - GitHub恢复代码备份
+  - GitHub SSH与PAT分离
+searchIntent: how-to
+description: >-
+  依据GitHub官方安全文档，系统详解GitHub账号合规注册、全员强制2FA政策应对、TOTP验证器与Passkey通行密钥单步登录配置、16组恢复代码备份及Git命令行SSH/PAT凭据治理。
+directAnswer: >-
+  GitHub已全面实施代码贡献者强制两步验证（2FA）政策，所有活跃账号均须在注册后完成TOTP验证器应用、Passkey通行密钥或GitHub
+  Mobile推送的配置，并离线下载保存16组一次性Recovery
+  Codes。其中Passkey基于WebAuthn公钥标准，可同时满足密码与2FA两项要求实现抗钓鱼单步登录；同时Git命令行操作须通过SSH
+  Ed25519密钥或Fine-grained PAT令牌完成认证，严禁使用主密码直连。
 prerequisites:
-  - "持有可稳定接收 GitHub 官方事务通知与设备验证邮件的个人或企业邮箱"
-  - "准备至少一种抗钓鱼或离线算法的多因素验证工具（TOTP 验证器、FIDO2 硬件密钥或支持 Passkey 的设备）"
-  - "确保本地终端支持 TLS 1.2+ 与现代浏览器（Chrome / Edge / Safari / Firefox 最新版）"
-  - "了解 Git 命令行与 Web 端认证分离原则：开启 2FA 后 HTTPS Git 推送需改用 PAT 或 SSH 密钥"
+  - 持有可稳定接收 GitHub 官方事务通知与设备验证邮件的个人或企业邮箱
+  - 准备至少一种抗钓鱼或离线算法的多因素验证工具（TOTP 验证器、FIDO2 硬件密钥或支持 Passkey 的设备）
+  - 确保本地终端支持 TLS 1.2+ 与现代浏览器（Chrome / Edge / Safari / Firefox 最新版）
+  - 了解 Git 命令行与 Web 端认证分离原则：开启 2FA 后 HTTPS Git 推送需改用 PAT 或 SSH 密钥
 parameters:
-  - name: "官方 2FA 强制度"
-    value: "代码贡献者全员强制"
-    unit: "Mandatory 2FA"
-    note: "GitHub 对所有参与代码推送、包发布或组织维护的账号强制启用 2FA，逾期未开将受限。"
-  - name: "备用恢复代码规格"
-    value: "16 组 10 位字符码"
-    unit: "单次有效"
-    note: "文件名为 github-recovery-codes.txt，是验证器与 Passkey 全部丢失后的核心自救路径。"
-  - name: "Passkey 认证属性"
-    value: "单步替代密码 + 2FA"
-    unit: "FIDO2 / WebAuthn"
-    note: "由浏览器绑定 github.com 域名签发非对称签名，免疫伪造钓鱼域名凭证窃取。"
-  - name: "命令行认证凭据"
-    value: "SSH Ed25519 / Fine-grained PAT"
-    unit: "密钥与令牌"
-    note: "支持细粒度仓库范围授权与强制过期时间（Expiration），替代旧版全局账号密码。"
+  - name: 官方 2FA 强制度
+    value: 代码贡献者全员强制
+    unit: Mandatory 2FA
+    note: GitHub 对所有参与代码推送、包发布或组织维护的账号强制启用 2FA，逾期未开将受限。
+  - name: 备用恢复代码规格
+    value: 16 组 10 位字符码
+    unit: 单次有效
+    note: 文件名为 github-recovery-codes.txt，是验证器与 Passkey 全部丢失后的核心自救路径。
+  - name: Passkey 认证属性
+    value: 单步替代密码 + 2FA
+    unit: FIDO2 / WebAuthn
+    note: 由浏览器绑定 github.com 域名签发非对称签名，免疫伪造钓鱼域名凭证窃取。
+  - name: 命令行认证凭据
+    value: SSH Ed25519 / Fine-grained PAT
+    unit: 密钥与令牌
+    note: 支持细粒度仓库范围授权与强制过期时间（Expiration），替代旧版全局账号密码。
 faq:
-  - question: "启用 GitHub 2FA 后，本地 git push 提示 Password authentication is not supported 怎么办？"
-    answer: "这是 GitHub 的预期安全行为。早在 2021 年起，GitHub 已废除在 Git HTTPS 操作中使用账号主密码的方式，启用 2FA 后更需遵循凭据分离原则。开发者应在「Settings → Developer settings → Personal access tokens → Fine-grained tokens」生成限定具体仓库与有效期的新令牌，或者直接配置本地 SSH 公私钥（推荐 Ed25519 算法）进行免密推送。"
-  - question: "已经配置了 TOTP 验证器，还需要额外添加 Passkey 吗？"
-    answer: "强烈建议叠加配置。GitHub 官方文档推荐「Passkey + TOTP + Recovery Codes」组合：日常在个人电脑或手机上使用 Passkey 可以一步完成密码与 2FA 核验，既省去手动输入 6 位数字的时间，又具备域绑定抗钓鱼特性；同时保留 TOTP 和 16 组恢复码作为跨设备或系统重装时的兜底恢复手段。"
-  - question: "如何避免因丢失 2FA 设备导致 GitHub 账号永久无法访问？"
-    answer: "GitHub 客服出于防社工接管原则，极少人工解除已启用 2FA 账号的保护。务必做到三点备份：第一，下载并离线加密保存 16 组 Recovery Codes；第二，绑定多台设备或支持端到端加密云同步的 Passkey；第三，在账号设置中可绑定第二台备用硬件安全密钥（如备用 YubiKey）或第二顺位验证邮箱。"
+  - question: >-
+      启用 GitHub 2FA 后，本地 git push 提示 Password authentication is not supported
+      怎么办？
+    answer: >-
+      这是 GitHub 的预期安全行为。早在 2021 年起，GitHub 已废除在 Git HTTPS 操作中使用账号主密码的方式，启用 2FA
+      后更需遵循凭据分离原则。开发者应在「Settings → Developer settings → Personal access tokens →
+      Fine-grained tokens」生成限定具体仓库与有效期的新令牌，或者直接配置本地 SSH 公私钥（推荐 Ed25519
+      算法）进行免密推送。
+  - question: 已经配置了 TOTP 验证器，还需要额外添加 Passkey 吗？
+    answer: >-
+      强烈建议叠加配置。GitHub 官方文档推荐「Passkey + TOTP + Recovery Codes」组合：日常在个人电脑或手机上使用
+      Passkey 可以一步完成密码与 2FA 核验，既省去手动输入 6 位数字的时间，又具备域绑定抗钓鱼特性；同时保留 TOTP 和 16
+      组恢复码作为跨设备或系统重装时的兜底恢复手段。
+  - question: 如何避免因丢失 2FA 设备导致 GitHub 账号永久无法访问？
+    answer: >-
+      GitHub 客服出于防社工接管原则，极少人工解除已启用 2FA 账号的保护。务必做到三点备份：第一，下载并离线加密保存 16 组 Recovery
+      Codes；第二，绑定多台设备或支持端到端加密云同步的 Passkey；第三，在账号设置中可绑定第二台备用硬件安全密钥（如备用
+      YubiKey）或第二顺位验证邮箱。
 sources:
-  - title: "GitHub 官方文档：GitHub 官方两步验证指南"
-    url: "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa"
-    publisher: "GitHub Docs"
-    verifiedAt: "2026-12-12"
-    summary: "GitHub 官方两步验证指南，涵盖 TOTP 验证器、安全密钥、GitHub Mobile 及强制 2FA 合规策略。"
-  - title: "GitHub 官方文档：GitHub 官方通行密钥（Passkey）技术架构文档"
-    url: "https://docs.github.com/en/authentication/authenticating-with-a-passkey/about-passkeys"
-    publisher: "GitHub Docs"
-    verifiedAt: "2026-12-12"
-    summary: "GitHub 官方通行密钥（Passkey）技术架构文档，阐述单步满足密码与 2FA 要求及抗钓鱼机制。"
-  - title: "GitHub 官方文档：GitHub Fine-grained PAT 细粒度个人访问令牌生成与最小权限治理规范"
-    url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens"
-    publisher: "GitHub Docs"
-    verifiedAt: "2026-12-12"
-    summary: "GitHub Fine-grained PAT 细粒度个人访问令牌生成与最小权限治理规范。"
+  - title: GitHub 官方文档：GitHub 官方两步验证指南
+    url: >-
+      https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa
+    publisher: GitHub Docs
+    verifiedAt: '2026-12-12'
+    summary: GitHub 官方两步验证指南，涵盖 TOTP 验证器、安全密钥、GitHub Mobile 及强制 2FA 合规策略。
+  - title: GitHub 官方文档：GitHub 官方通行密钥（Passkey）技术架构文档
+    url: >-
+      https://docs.github.com/en/authentication/authenticating-with-a-passkey/about-passkeys
+    publisher: GitHub Docs
+    verifiedAt: '2026-12-12'
+    summary: GitHub 官方通行密钥（Passkey）技术架构文档，阐述单步满足密码与 2FA 要求及抗钓鱼机制。
+  - title: GitHub 官方文档：GitHub Fine-grained PAT 细粒度个人访问令牌生成与最小权限治理规范
+    url: >-
+      https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
+    publisher: GitHub Docs
+    verifiedAt: '2026-12-12'
+    summary: GitHub Fine-grained PAT 细粒度个人访问令牌生成与最小权限治理规范。
 relatedSlugs:
-  - "what-is-passkey-how-to-use"
-  - "microsoft-account-registration-security"
-  - "overseas-tool-account-backup-recovery"
-  - "google-vs-microsoft-authenticator-comparison"
-publishedAt: "2026-12-12"
-dateModified: "2026-12-12"
-verifiedAt: "2026-12-12"
-evidenceSummary: "核验 GitHub Docs 关于强制 2FA、Passkey 单步登录、16 组恢复代码及 Fine-grained PAT/SSH 认证的官方技术规范。"
-reviewStatus: "published"
-contentHash: "b45bdaae64c77237"
-author: "GlobalOps 数字安全与身份组"
-diagramType: "auth"
+  - what-is-passkey-how-to-use
+  - microsoft-account-registration-security
+  - overseas-tool-account-backup-recovery
+  - google-vs-microsoft-authenticator-comparison
+publishedAt: '2026-12-12'
+dateModified: '2026-12-12'
+verifiedAt: '2026-12-21'
+evidenceSummary: 核验 GitHub Docs 关于强制 2FA、Passkey 单步登录、16 组恢复代码及 Fine-grained PAT/SSH 认证的官方技术规范。
+reviewStatus: published
+contentHash: b45bdaae64c77237
+author: GlobalOps 数字安全与身份组
+diagramType: auth
 commercialDisclosure: false
 featured: false
 ---
-
 <DirectAnswer
   title="核心结论"
   summary="GitHub已全面实施代码贡献者强制两步验证（2FA）政策，所有活跃账号均须在注册后完成TOTP验证器应用、Passkey通行密钥或GitHub Mobile推送的配置，并离线下载保存16组一次性Recovery Codes。其中Passkey基于WebAuthn公钥标准，可同时满足密码与2FA两项要求实现抗钓鱼单步登录；同时Git命令行操作须通过SSH Ed25519密钥或Fine-grained PAT令牌完成认证，严禁使用主密码直连。"
